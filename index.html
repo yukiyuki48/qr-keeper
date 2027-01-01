@@ -1,3 +1,4 @@
+HTML
 
 <!DOCTYPE html>
 <html lang="ja">
@@ -25,6 +26,7 @@
     }
     button.secondary { background: #29364a; }
     button.danger { background: #713b46; }
+    button.star { background: #66551d; }
     input, textarea {
       background: #29364a; color: white;
       border: 1px solid #536178;
@@ -42,6 +44,9 @@
     .small { color: #9eacc0; font-size: 12px; }
     .hidden { display: none; }
     .item-title { font-weight: bold; margin-bottom: 6px; }
+    .filters { display: flex; gap: 8px; }
+    .filters button { flex: 1; }
+    .filters button.active { background: #20b98a; }
   </style>
 </head>
 <body>
@@ -64,8 +69,17 @@
   </section>
 
   <section class="panel">
-    <h3>保存したQRコード</h3>
-    <p class="small">名前やメモを自由に登録できます。</p>
+    <h3>QRコード管理</h3>
+    <input id="search" type="search"
+      placeholder="名前・メモ・QR内容で検索"
+      oninput="renderHistory()">
+
+    <div class="filters">
+      <button id="allBtn" class="active" onclick="setFilter(false)">すべて</button>
+      <button id="favBtn" class="secondary" onclick="setFilter(true)">★ お気に入り</button>
+    </div>
+
+    <p id="count" class="small"></p>
     <div id="history"></div>
     <button class="danger" onclick="clearHistory()">履歴をすべて削除</button>
   </section>
@@ -73,8 +87,8 @@
 <script>
   let scanner = null;
   let currentResult = "";
+  let favoritesOnly = false;
 
-  // 以前の履歴をそのまま引き継ぐ
   let history = [];
   try {
     history = JSON.parse(localStorage.getItem("qrHistory") || "[]");
@@ -83,10 +97,10 @@
     history = [];
   }
 
-  // 旧データにも名前・メモ欄を追加
   history.forEach(item => {
     if (!item.name) item.name = "";
     if (!item.memo) item.memo = "";
+    if (typeof item.favorite !== "boolean") item.favorite = false;
   });
 
   function saveAll() {
@@ -102,6 +116,7 @@
       value: value,
       name: "",
       memo: "",
+      favorite: false,
       date: new Date().toLocaleString("ja-JP")
     };
     history.unshift(item);
@@ -110,16 +125,43 @@
     renderHistory();
   }
 
+  function setFilter(favorite) {
+    favoritesOnly = favorite;
+    document.getElementById("allBtn").className =
+      favorite ? "secondary" : "active";
+    document.getElementById("favBtn").className =
+      favorite ? "active" : "secondary";
+    renderHistory();
+  }
+
   function renderHistory() {
     const area = document.getElementById("history");
+    const keyword = document.getElementById("search").value
+      .trim().toLowerCase();
+
     area.replaceChildren();
 
-    if (history.length === 0) {
-      area.textContent = "履歴はまだありません。";
+    const filtered = history.filter(item => {
+      const text = [
+        item.name || "",
+        item.memo || "",
+        item.value || ""
+      ].join(" ").toLowerCase();
+
+      return (!favoritesOnly || item.favorite) &&
+        text.includes(keyword);
+    });
+
+    document.getElementById("count").textContent =
+      filtered.length + "件表示 / 全" + history.length + "件";
+
+    if (filtered.length === 0) {
+      area.textContent = "該当するQRコードはありません。";
       return;
     }
 
-    history.forEach((item, index) => {
+    filtered.forEach(item => {
+      const index = history.indexOf(item);
       const box = document.createElement("div");
       box.className = "history-item";
 
@@ -131,13 +173,22 @@
       title.className = "item-title";
       title.textContent = item.name || "名前未設定";
 
+      const star = document.createElement("button");
+      star.className = item.favorite ? "star" : "secondary";
+      star.textContent = item.favorite ? "★ お気に入り登録済み" : "☆ お気に入りに登録";
+      star.onclick = () => {
+        history[index].favorite = !history[index].favorite;
+        saveAll();
+        renderHistory();
+      };
+
       const nameInput = document.createElement("input");
-      nameInput.placeholder = "名前を入力（例：自宅Wi-Fi）";
+      nameInput.placeholder = "名前（例：自宅Wi-Fi）";
       nameInput.value = item.name || "";
       nameInput.addEventListener("change", () => {
         history[index].name = nameInput.value;
         saveAll();
-        title.textContent = nameInput.value || "名前未設定";
+        renderHistory();
       });
 
       const memoInput = document.createElement("textarea");
@@ -147,11 +198,12 @@
       memoInput.addEventListener("change", () => {
         history[index].memo = memoInput.value;
         saveAll();
+        renderHistory();
       });
 
       const value = document.createElement("div");
       value.className = "small";
-      value.textContent = item.value;
+      value.textContent = item.value || "";
 
       const copy = document.createElement("button");
       copy.className = "secondary";
@@ -165,7 +217,8 @@
         }
       };
 
-      box.append(date, title, nameInput, memoInput, value, copy);
+      box.append(date, title, star, nameInput,
+        memoInput, value, copy);
       area.appendChild(box);
     });
   }
@@ -185,7 +238,7 @@
       await scanner.start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 240, height: 240 } },
-        async (decodedText) => {
+        async decodedText => {
           currentResult = decodedText;
           document.getElementById("result").textContent = decodedText;
           saveHistory(decodedText);
@@ -198,7 +251,7 @@
       document.getElementById("stopBtn").classList.remove("hidden");
       showStatus("QRコードをカメラに映してください。");
 
-    } catch (error) {
+    } catch (e) {
       document.getElementById("startBtn").classList.remove("hidden");
       showStatus("カメラを起動できませんでした。");
     }
