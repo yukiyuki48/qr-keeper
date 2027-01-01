@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -95,6 +96,15 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 <button id="addFolderBtn">追加</button>
 </div>
 <p class="small">仕事・買い物・個人など、自由に作成できます。</p>
+
+<label class="field-label" for="manageFolderSelect">フォルダ名の変更・削除</label>
+<select id="manageFolderSelect"></select>
+<div class="actions">
+<button id="renameFolderBtn" class="secondary">名前を変更</button>
+<button id="deleteFolderBtn" class="danger">フォルダ削除</button>
+</div>
+<p class="small">「未分類」は変更・削除できません。削除したフォルダの履歴は未分類へ移動します。</p>
+
 <label class="field-label" for="folderFilter">フォルダで絞り込む</label>
 <select id="folderFilter">
 <option value="all">すべてのフォルダ</option>
@@ -137,7 +147,7 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 </div>
 
 <script>
- const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
 
 let qrHistory=[];
 let folders=["未分類"];
@@ -227,6 +237,24 @@ function renderFolderOptions(){
  });
 
  filter.value=folders.includes(previous)||previous==="all"?previous:"all";
+
+ const manage=$("manageFolderSelect");
+ const previousManage=manage.value;
+ manage.innerHTML="";
+ folders.forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;
+  option.textContent="📁 "+name;
+  manage.appendChild(option);
+ });
+ manage.value=folders.includes(previousManage)?previousManage:"未分類";
+ updateFolderButtons();
+}
+
+function updateFolderButtons(){
+ const isUncategorized=$("manageFolderSelect").value==="未分類";
+ $("renameFolderBtn").disabled=isUncategorized;
+ $("deleteFolderBtn").disabled=isUncategorized;
 }
 
 function folderSelect(item){
@@ -258,6 +286,8 @@ function addFolder(){
  saveFolders();
  input.value="";
  renderFolderOptions();
+ $("manageFolderSelect").value=name;
+ updateFolderButtons();
  renderHistory();
  alert("フォルダを追加しました。");
 }
@@ -266,6 +296,75 @@ $("addFolderBtn").addEventListener("click",addFolder);
 $("newFolderName").addEventListener("keydown",e=>{
  if(e.key==="Enter")addFolder();
 });
+
+$("manageFolderSelect").addEventListener("change",updateFolderButtons);
+
+function renameFolder(){
+ const oldName=$("manageFolderSelect").value;
+ if(oldName==="未分類"){
+  alert("未分類の名前は変更できません。");
+  return;
+ }
+
+ const newName=prompt("新しいフォルダ名を入力してください。",oldName);
+ if(newName===null)return;
+
+ const name=newName.trim();
+ if(!name){alert("フォルダ名を入力してください。");return;}
+ if(name==="未分類"){alert("未分類という名前は使用できません。");return;}
+ if(folders.includes(name)){alert("同じ名前のフォルダがあります。");return;}
+
+ const index=folders.indexOf(oldName);
+ if(index===-1)return;
+
+ folders[index]=name;
+ qrHistory.forEach(item=>{
+  if(item.folder===oldName)item.folder=name;
+ });
+
+ if($("folderFilter").value===oldName){
+  $("folderFilter").value=name;
+ }
+
+ saveFolders();
+ saveHistory();
+ renderFolderOptions();
+ $("manageFolderSelect").value=name;
+ updateFolderButtons();
+ renderHistory();
+ alert("フォルダ名を変更しました。");
+}
+
+function deleteFolder(){
+ const name=$("manageFolderSelect").value;
+ if(name==="未分類"){
+  alert("未分類は削除できません。");
+  return;
+ }
+
+ if(!confirm("「"+name+"」を削除しますか？\n中の履歴は未分類へ移動します。"))return;
+
+ qrHistory.forEach(item=>{
+  if(item.folder===name)item.folder="未分類";
+ });
+
+ folders=folders.filter(folder=>folder!==name);
+
+ if($("folderFilter").value===name){
+  $("folderFilter").value="all";
+ }
+
+ saveFolders();
+ saveHistory();
+ renderFolderOptions();
+ $("manageFolderSelect").value="未分類";
+ updateFolderButtons();
+ renderHistory();
+ alert("フォルダを削除しました。履歴は未分類へ移動しました。");
+}
+
+$("renameFolderBtn").addEventListener("click",renameFolder);
+$("deleteFolderBtn").addEventListener("click",deleteFolder);
 
 function setCurrent(content){
  currentContent=content;
