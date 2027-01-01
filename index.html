@@ -3,607 +3,464 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
-<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1769aa">
 <title>QR Keeper</title>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="manifest" href="./manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#f1f5f9;color:#172033}
-.app{max-width:650px;margin:auto}
-h1{margin:4px 0;font-size:28px}
-.sub{color:#64748b;margin:0 0 18px}
-.panel{background:white;padding:16px;margin:14px 0;border-radius:14px;box-shadow:0 2px 8px #0000000c}
-h2{font-size:18px;margin:0 0 12px}
-button,.file-label{border:0;border-radius:9px;padding:11px 14px;font-size:14px;font-weight:600;cursor:pointer;background:#1d4ed8;color:white}
-button.secondary{background:#475569}
-button.danger{background:#b91c1c}
-button.light{background:#e2e8f0;color:#172033}
-button:disabled{opacity:.5;cursor:default}
-.actions{display:flex;flex-wrap:wrap;gap:8px}
-#reader{width:100%;overflow:hidden;border-radius:10px}
-#status{color:#475569;font-size:13px;margin-top:10px}
-.result{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;min-height:45px}
-input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:5px 0 10px;background:white;color:#172033}
-.history-item{border:1px solid #e2e8f0;border-radius:11px;padding:12px;margin:10px 0}
-.history-content{overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px;margin:8px 0}
-.history-date{color:#64748b;font-size:12px}
-.history-item textarea{min-height:55px;resize:vertical}
-.history-actions{display:flex;flex-wrap:wrap;gap:7px}
-.history-actions button{padding:8px 11px}
-.star{background:#fef3c7;color:#92400e}
-.open-url{background:#15803d}
-.call-action{background:#0f766e}
-.email-action{background:#7c3aed}
-.qr-action{background:#0369a1}
-.empty{color:#64748b;text-align:center;padding:18px 0}
-.small{font-size:12px;color:#64748b}
-.file-input{display:none}
-.type-label{display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;margin:8px 0}
-.filter-title{font-size:13px;font-weight:700;margin:12px 0 4px}
-#qrDisplayPanel{display:none;text-align:center}
-#qrDisplay{display:flex;justify-content:center;align-items:center;padding:16px;background:white;min-height:280px}
+body{font-family:Arial,"Noto Sans JP",sans-serif;margin:0;background:#f2f5f8;color:#222;padding:14px}
+header{text-align:center;padding:12px}
+h1{margin:4px;color:#1769aa}
+h2{font-size:18px;margin:8px 0}
+.panel{background:white;border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 2px 7px #00000012}
+button{border:0;border-radius:8px;padding:11px 14px;background:#1769aa;color:white;font-size:14px;margin:4px 2px}
+button.secondary{background:#687785}
+button.danger{background:#c0392b}
+button:disabled{opacity:.5}
+input,textarea,select{width:100%;padding:11px;border:1px solid #ccd3da;border-radius:8px;font-size:15px;margin:5px 0}
+textarea{min-height:65px}
+.actions{display:flex;flex-wrap:wrap;gap:4px}
+#reader{width:100%;max-width:440px;margin:10px auto}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7fa;padding:12px;border-radius:8px;min-height:40px}
+.type-label{display:inline-block;background:#e5f1fb;color:#1769aa;padding:4px 9px;border-radius:20px;font-size:12px;margin:5px 0}
+.history-item{border-top:1px solid #e5e8eb;padding:12px 0;overflow-wrap:anywhere}
+.history-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.small{font-size:12px;color:#687785}
+#qrDisplayPanel{text-align:center}
+#qrDisplay{display:flex;justify-content:center;margin:15px auto;max-width:100%;overflow:auto}
 #qrDisplay img,#qrDisplay canvas{max-width:100%;height:auto}
-#qrDisplayText{overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px;font-size:12px;margin-top:12px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<div class="app">
+<header>
 <h1>QR Keeper</h1>
-<p class="sub">QRコードを読み取り、履歴を保存・管理</p>
+<p class="small">QRコードを読み取り・保存・管理</p>
+</header>
 
 <section class="panel">
-<h2>📷 QRコード読み取り</h2>
-<div id="reader"></div>
-<div class="actions" style="margin-top:12px">
+<h2>QRコードを読み取る</h2>
+<div class="actions">
 <button id="startBtn">カメラ起動</button>
-<button id="stopBtn" class="secondary" disabled>カメラ停止</button>
+<button id="stopBtn" class="secondary">カメラ停止</button>
 </div>
-<p id="status">カメラを起動してQRコードを読み取ってください。</p>
-<p class="small">画像から読み取ることもできます。</p>
-<label class="file-label" for="qrImage">画像から読み取る</label>
-<input class="file-input" id="qrImage" type="file" accept="image/*">
+<div id="reader"></div>
+<label for="qrImage">画像からQRコードを読み取る</label>
+<input type="file" id="qrImage" accept="image/*">
 </section>
 
 <section class="panel">
 <h2>読み取り結果</h2>
-<div id="currentType"></div>
-<div id="currentResult" class="result">まだ読み取り結果はありません。</div>
-<div class="actions" style="margin-top:12px">
-<button id="copyCurrentBtn" class="secondary" disabled>コピー</button>
-<button id="shareCurrentBtn" class="secondary" disabled>共有</button>
-<button id="openCurrentBtn" class="open-url" disabled>URLを開く</button>
-<button id="callCurrentBtn" class="call-action" disabled>電話をかける</button>
-<button id="emailCurrentBtn" class="email-action" disabled>メールを作成</button>
-<button id="showCurrentQrBtn" class="qr-action" disabled>QRコード表示</button>
+<div id="typeLabel" class="type-label hidden"></div>
+<div id="result">まだ読み取り結果はありません。</div>
+<div class="actions">
+<button id="copyCurrentBtn">コピー</button>
+<button id="shareCurrentBtn" class="secondary">共有</button>
+<button id="openUrlBtn" class="secondary hidden">URLを開く</button>
+<button id="callBtn" class="secondary hidden">電話をかける</button>
+<button id="emailBtn" class="secondary hidden">メールを作成</button>
+<button id="showQrBtn" class="secondary hidden">QRコード表示</button>
 </div>
 </section>
 
-<section class="panel" id="qrDisplayPanel">
-<h2 id="qrDisplayTitle">QRコード表示</h2>
+<section class="panel hidden" id="qrDisplayPanel">
+<h2 id="qrTitle">QRコード</h2>
 <div id="qrDisplay"></div>
-<p class="small">別のスマホのカメラで読み取ってください。</p>
-<div id="qrDisplayText"></div>
-<div class="actions" style="margin-top:12px;justify-content:center">
+<div id="qrText" class="small"></div>
+<div class="actions" style="justify-content:center">
 <button id="saveQrBtn">QR画像を保存</button>
 <button id="closeQrBtn" class="secondary">閉じる</button>
 </div>
 </section>
 
 <section class="panel">
-<h2>履歴管理</h2>
-<input id="searchInput" type="text" placeholder="履歴を検索（内容・名前・メモ）">
-<p class="filter-title">種類で絞り込む</p>
+<h2>履歴</h2>
+<input id="searchInput" placeholder="履歴を検索">
 <select id="typeFilter">
 <option value="all">すべての種類</option>
-<option value="url">🌐 URL</option>
-<option value="phone">📞 電話</option>
-<option value="email">✉️ メール</option>
-<option value="wifi">📶 Wi-Fi</option>
-<option value="text">📝 テキスト</option>
+<option value="url">URL</option>
+<option value="phone">電話</option>
+<option value="email">メール</option>
+<option value="wifi">Wi-Fi</option>
+<option value="text">テキスト</option>
 </select>
-<div class="actions">
-<button id="allBtn" class="light">すべて表示</button>
-<button id="favoriteBtn" class="light">★ お気に入りのみ</button>
-</div>
-<p id="historyCount" class="small"></p>
+<label><input type="checkbox" id="favoriteOnly" style="width:auto"> お気に入りのみ表示</label>
 <div id="historyList"></div>
-<div class="actions">
-<button id="backupBtn" class="secondary">バックアップ保存</button>
-<label class="file-label" for="restoreFile">バックアップ復元</label>
-<input class="file-input" id="restoreFile" type="file" accept=".json,application/json">
-<button id="clearBtn" class="danger">履歴をすべて削除</button>
-</div>
-<p class="small">履歴はこのブラウザ内に保存されます。定期的にバックアップしてください。</p>
 </section>
+
+<section class="panel">
+<h2>バックアップ</h2>
+<div class="actions">
+<button id="backupBtn">JSONバックアップ</button>
+<button id="restoreBtn" class="secondary">バックアップ復元</button>
+<input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
 </div>
-
+</section>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-"use strict";
-
-const STORAGE_KEY="qrHistory";
-const MAX_HISTORY=100;
-
-let qrScanner=null;
-let cameraRunning=false;
+let qrHistory=[];
 let currentContent="";
-let favoriteOnly=false;
-let lastScannedText="";
-let lastScannedAt=0;
+let scanner=null;
+let scanning=false;
 
-function makeId(){
- return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-}
-
-function detectQrType(content){
- const value=String(content).trim();
- if(/^WIFI:/i.test(value))return {type:"wifi",label:"📶 Wi-Fi"};
- if(/^https?:\/\//i.test(value))return {type:"url",label:"🌐 URL"};
- if(/^tel:/i.test(value)||/^\+?[0-9][0-9\s().-]{5,}$/.test(value))return {type:"phone",label:"📞 電話"};
- if(/^mailto:/i.test(value)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return {type:"email",label:"✉️ メール"};
- return {type:"text",label:"📝 テキスト"};
-}
-
-function normalizeItem(item){
- if(typeof item==="string"){
-  return {id:makeId(),content:item,name:"",memo:"",favorite:false,createdAt:new Date().toISOString()};
+try{
+ const saved=localStorage.getItem("qrHistory");
+ if(saved){
+  const parsed=JSON.parse(saved);
+  if(Array.isArray(parsed))qrHistory=parsed;
  }
- if(!item||typeof item!=="object")return null;
- const content=item.content||item.text||item.value||"";
- if(typeof content!=="string"||!content.trim())return null;
- return {
-  id:item.id||makeId(),
-  content:content,
-  name:typeof item.name==="string"?item.name:"",
-  memo:typeof item.memo==="string"?item.memo:"",
-  favorite:Boolean(item.favorite),
-  createdAt:item.createdAt||item.date||item.timestamp||new Date().toISOString()
- };
-}
-
-function loadHistory(){
- try{
-  const raw=localStorage.getItem(STORAGE_KEY);
-  if(!raw)return [];
-  const parsed=JSON.parse(raw);
-  if(!Array.isArray(parsed))return [];
-  return parsed.map(normalizeItem).filter(Boolean).slice(0,MAX_HISTORY);
- }catch(error){
-  console.error(error);
-  return [];
- }
-}
-
-let qrHistory=loadHistory();
+}catch(e){console.error("履歴読み込みエラー",e);}
 
 function saveHistory(){
  try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(qrHistory));
- }catch(error){
-  alert("保存に失敗しました。ブラウザの保存容量を確認してください。");
-  console.error(error);
- }
+  localStorage.setItem("qrHistory",JSON.stringify(qrHistory.slice(0,100)));
+ }catch(e){alert("履歴の保存に失敗しました。");}
 }
 
-function escapeHtml(value){
- return String(value).replace(/[&<>"']/g,function(char){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char];
- });
+function normalizeItem(item){
+ if(typeof item==="string")item={content:item};
+ if(!item||typeof item!=="object")return null;
+ const content=String(item.content||item.text||item.value||"").trim();
+ if(!content)return null;
+ return {
+  content,
+  name:String(item.name||""),
+  memo:String(item.memo||""),
+  favorite:!!item.favorite,
+  date:item.date||item.createdAt||new Date().toISOString()
+ };
 }
 
-function getWebUrl(content){
- try{
-  const url=new URL(content.trim());
-  if(url.protocol==="http:"||url.protocol==="https:")return url.href;
- }catch(error){}
- return null;
+function detectQrType(content){
+ const s=String(content||"").trim();
+ if(/^WIFI:/i.test(s))return "wifi";
+ if(/^https?:\/\//i.test(s))return "url";
+ if(/^mailto:/i.test(s)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))return "email";
+ if(/^tel:/i.test(s)||/^\+?[\d\s().-]{6,}$/.test(s))return "phone";
+ return "text";
+}
+
+function typeName(type){
+ return {url:"URL",phone:"電話",email:"メール",wifi:"Wi-Fi",text:"テキスト"}[type]||"テキスト";
 }
 
 function getPhoneUrl(content){
- let value=String(content).trim();
- if(/^tel:/i.test(value)){
-  value=value.replace(/^tel:/i,"").split(/[;,?]/)[0];
- }
- const number=value.replace(/[^\d+]/g,"");
- if(!/^\+?\d{6,15}$/.test(number))return null;
- return "tel:"+number;
+ let s=String(content).trim().replace(/^tel:/i,"").split(/[;,?]/)[0];
+ s=s.replace(/[^\d+]/g,"");
+ return /^\+?\d{6,15}$/.test(s)?"tel:"+s:null;
 }
 
 function getMailtoUrl(content){
- const value=String(content).trim();
- if(/^mailto:/i.test(value)){
-  try{
-   const url=new URL(value);
-   if(url.protocol==="mailto:"&&url.pathname)return url.href;
-  }catch(error){}
-  return null;
- }
- if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
-  return "mailto:"+value;
- }
+ const s=String(content).trim();
+ if(/^mailto:/i.test(s))return s;
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s))return "mailto:"+s;
  return null;
 }
 
-function openWebUrl(content){
- const url=getWebUrl(content);
- if(!url){
-  alert("この内容はWebページのURLではありません。");
-  return;
- }
- window.open(url,"_blank","noopener,noreferrer");
-}
-
-function openPhone(content){
- const url=getPhoneUrl(content);
- if(!url){
-  alert("有効な電話番号ではありません。");
-  return;
- }
- window.location.href=url;
-}
-
-function openEmail(content){
- const url=getMailtoUrl(content);
- if(!url){
-  alert("有効なメールアドレスではありません。");
-  return;
- }
- window.location.href=url;
-}
-
-function showQrCode(content,title){
- if(typeof QRCode==="undefined"){
-  alert("QRコード生成ライブラリを読み込めませんでした。通信環境を確認してください。");
-  return;
- }
- const panel=document.getElementById("qrDisplayPanel");
- const display=document.getElementById("qrDisplay");
-
- display.innerHTML="";
- document.getElementById("qrDisplayTitle").textContent=title||"QRコード表示";
- document.getElementById("qrDisplayText").textContent=content;
- panel.style.display="block";
-
- try{
-  new QRCode(display,{
-   text:content,
-   width:260,
-   height:260,
-   colorDark:"#172033",
-   colorLight:"#ffffff",
-   correctLevel:QRCode.CorrectLevel.M
-  });
-  panel.scrollIntoView({behavior:"smooth",block:"center"});
- }catch(error){
-  console.error(error);
-  display.textContent="QRコードを生成できませんでした。内容が長すぎる可能性があります。";
- }
-}
-
-function saveQrImage(){
- const display=document.getElementById("qrDisplay");
- const canvas=display.querySelector("canvas");
- const img=display.querySelector("img");
- let dataUrl=null;
-
- try{
-  if(canvas&&canvas.width>0){
-   dataUrl=canvas.toDataURL("image/png");
-  }else if(img&&img.src){
-   dataUrl=img.src;
-  }
-
-  if(!dataUrl){
-   alert("QR画像を準備できませんでした。もう一度お試しください。");
-   return;
-  }
-
-  const link=document.createElement("a");
-  const date=new Date().toISOString().slice(0,10);
-  link.href=dataUrl;
-  link.download="QR-Keeper-"+date+".png";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
- }catch(error){
-  console.error(error);
-  alert("画像の保存に失敗しました。");
- }
-}
-
-function closeQrCode(){
- document.getElementById("qrDisplayPanel").style.display="none";
- document.getElementById("qrDisplay").innerHTML="";
-}
-
-function showResult(content){
- currentContent=content;
- const type=detectQrType(content);
- document.getElementById("currentType").innerHTML=
-  '<span class="type-label">'+escapeHtml(type.label)+'</span>';
- document.getElementById("currentResult").textContent=content;
- document.getElementById("copyCurrentBtn").disabled=false;
- document.getElementById("shareCurrentBtn").disabled=false;
- document.getElementById("openCurrentBtn").disabled=!getWebUrl(content);
- document.getElementById("callCurrentBtn").disabled=!getPhoneUrl(content);
- document.getElementById("emailCurrentBtn").disabled=!getMailtoUrl(content);
- document.getElementById("showCurrentQrBtn").disabled=false;
+function getWebUrl(content){
+ const s=String(content).trim();
+ return /^https?:\/\/\S+$/i.test(s)?s:null;
 }
 
 function addHistory(content){
- qrHistory.unshift({
-  id:makeId(),
-  content:content,
-  name:"",
-  memo:"",
-  favorite:false,
-  createdAt:new Date().toISOString()
- });
- qrHistory=qrHistory.slice(0,MAX_HISTORY);
+ const item=normalizeItem({content,date:new Date().toISOString()});
+ if(!item)return;
+ qrHistory.unshift(item);
+ qrHistory=qrHistory.filter((v,i,a)=>a.findIndex(x=>x.content===v.content)===i).slice(0,100);
  saveHistory();
  renderHistory();
- showResult(content);
 }
 
-function handleScanSuccess(decodedText){
- const now=Date.now();
- if(decodedText===lastScannedText&&now-lastScannedAt<2500)return;
- lastScannedText=decodedText;
- lastScannedAt=now;
- addHistory(decodedText);
- document.getElementById("status").textContent="読み取り成功！種類を判定して履歴に保存しました。";
-}
-
-function setCameraStatus(running){
- cameraRunning=running;
- document.getElementById("startBtn").disabled=running;
- document.getElementById("stopBtn").disabled=!running;
+function showResult(content){
+ currentContent=String(content||"").trim();
+ if(!currentContent)return;
+ document.getElementById("result").textContent=currentContent;
+ const type=detectQrType(currentContent);
+ const label=document.getElementById("typeLabel");
+ label.textContent=typeName(type);
+ label.classList.remove("hidden");
+ document.getElementById("openUrlBtn").classList.toggle("hidden",!getWebUrl(currentContent));
+ document.getElementById("callBtn").classList.toggle("hidden",!getPhoneUrl(currentContent));
+ document.getElementById("emailBtn").classList.toggle("hidden",!getMailtoUrl(currentContent));
+ document.getElementById("showQrBtn").classList.remove("hidden");
+ addHistory(currentContent);
 }
 
 async function startCamera(){
- if(cameraRunning)return;
- if(typeof Html5Qrcode==="undefined"){
-  alert("QR読み取りライブラリを読み込めませんでした。通信環境を確認してください。");
-  return;
- }
+ if(scanning)return;
  try{
-  if(!qrScanner)qrScanner=new Html5Qrcode("reader");
-  document.getElementById("status").textContent="カメラを起動しています…";
-  await qrScanner.start(
+  if(!scanner)scanner=new Html5Qrcode("reader");
+  await scanner.start(
    {facingMode:"environment"},
-   {fps:10,qrbox:{width:240,height:240}},
-   handleScanSuccess,
+   {fps:10,qrbox:{width:250,height:250}},
+   function(decodedText){
+    showResult(decodedText);
+    stopCamera();
+   },
    function(){}
   );
-  setCameraStatus(true);
-  document.getElementById("status").textContent="QRコードをカメラにかざしてください。";
- }catch(error){
-  console.error(error);
-  document.getElementById("status").textContent="カメラを起動できませんでした。";
-  alert("カメラを起動できません。ブラウザのカメラ使用を許可してください。");
+  scanning=true;
+ }catch(e){
+  console.error(e);
+  alert("カメラを起動できません。ブラウザのカメラ許可を確認してください。");
  }
 }
 
 async function stopCamera(){
- if(!qrScanner||!cameraRunning)return;
- try{
-  await qrScanner.stop();
-  setCameraStatus(false);
-  document.getElementById("status").textContent="カメラを停止しました。";
- }catch(error){
-  console.error(error);
-  setCameraStatus(false);
+ if(scanner&&scanning){
+  try{await scanner.stop();}catch(e){console.log(e);}
+  scanning=false;
  }
 }
 
 async function scanImage(file){
  if(!file)return;
  try{
-  if(cameraRunning)await stopCamera();
-  if(!qrScanner)qrScanner=new Html5Qrcode("reader");
-  document.getElementById("status").textContent="画像を読み取っています…";
-  const result=await qrScanner.scanFile(file,true);
-  handleScanSuccess(result);
-  document.getElementById("status").textContent="画像から読み取りました。";
- }catch(error){
-  console.error(error);
-  document.getElementById("status").textContent="画像からQRコードを読み取れませんでした。";
-  alert("画像からQRコードを読み取れませんでした。別の画像を試してください。");
- }finally{
-  document.getElementById("qrImage").value="";
+  const temp=new Html5Qrcode("reader");
+  const result=await temp.scanFile(file,true);
+  showResult(result);
+ }catch(e){
+  alert("画像からQRコードを読み取れませんでした。");
+  console.error(e);
  }
 }
 
-async function copyText(text){
- try{
-  await navigator.clipboard.writeText(text);
-  alert("コピーしました。");
- }catch(error){
-  const area=document.createElement("textarea");
-  area.value=text;
-  document.body.appendChild(area);
-  area.select();
-  const success=document.execCommand("copy");
-  area.remove();
-  alert(success?"コピーしました。":"コピーできませんでした。");
- }
+function copyText(text){
+ if(!text)return;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(text).then(()=>alert("コピーしました。")).catch(()=>fallbackCopy(text));
+ }else fallbackCopy(text);
+}
+
+function fallbackCopy(text){
+ const area=document.createElement("textarea");
+ area.value=text;
+ document.body.appendChild(area);
+ area.select();
+ try{document.execCommand("copy");alert("コピーしました。");}
+ catch(e){alert("コピーできませんでした。");}
+ area.remove();
 }
 
 async function shareText(text){
+ if(!text)return;
  if(navigator.share){
-  try{
-   await navigator.share({text:text});
-  }catch(error){
-   if(error.name!=="AbortError")await copyText(text);
-  }
- }else{
-  await copyText(text);
+  try{await navigator.share({text});}catch(e){}
+ }else copyText(text);
+}
+
+function showQrCode(content,title){
+ const panel=document.getElementById("qrDisplayPanel");
+ const display=document.getElementById("qrDisplay");
+ display.innerHTML="";
+ document.getElementById("qrTitle").textContent=title||"QRコード";
+ document.getElementById("qrText").textContent=content;
+ panel.classList.remove("hidden");
+ try{
+  new QRCode(display,{text:content,width:260,height:260,correctLevel:QRCode.CorrectLevel.M});
+ }catch(e){
+  display.textContent="QRコードを作成できませんでした。";
  }
 }
 
-function renderHistory(){
- const list=document.getElementById("historyList");
- const keyword=document.getElementById("searchInput").value.trim().toLowerCase();
- const selectedType=document.getElementById("typeFilter").value;
+function closeQrCode(){
+ document.getElementById("qrDisplayPanel").classList.add("hidden");
+ document.getElementById("qrDisplay").innerHTML="";
+}
 
- const filtered=qrHistory.filter(function(item){
-  const combined=[item.content,item.name,item.memo].join(" ").toLowerCase();
-  const type=detectQrType(item.content).type;
-  return (!favoriteOnly||item.favorite)
-   &&combined.includes(keyword)
-   &&(selectedType==="all"||type===selectedType);
+function saveQrImage(){
+ const display=document.getElementById("qrDisplay");
+ const canvas=display.querySelector("canvas");
+ const img=display.querySelector("img");
+ let url=null;
+ try{
+  if(canvas)url=canvas.toDataURL("image/png");
+  else if(img)url=img.src;
+  if(!url){alert("QR画像がありません。");return;}
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="QR-Keeper-"+new Date().toISOString().slice(0,10)+".png";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+ }catch(e){alert("画像を保存できませんでした。");}
+}
+ function renderHistory(){
+ const list=document.getElementById("historyList");
+ list.innerHTML="";
+ const keyword=document.getElementById("searchInput").value.toLowerCase();
+ const filter=document.getElementById("typeFilter").value;
+ const favOnly=document.getElementById("favoriteOnly").checked;
+
+ const items=qrHistory.map((item,index)=>({item,index})).filter(({item})=>{
+  const type=detectQrType(item.content);
+  const text=(item.content+" "+item.name+" "+item.memo).toLowerCase();
+  return (!keyword||text.includes(keyword))
+   &&(filter==="all"||type===filter)
+   &&(!favOnly||item.favorite);
  });
 
- document.getElementById("historyCount").textContent=
-  "表示 "+filtered.length+"件 ／ 保存 "+qrHistory.length+"件";
-
- if(filtered.length===0){
-  list.innerHTML='<p class="empty">該当する履歴はありません。</p>';
+ if(items.length===0){
+  list.textContent="履歴はありません。";
   return;
  }
 
- list.innerHTML=filtered.map(function(item){
-  const date=new Date(item.createdAt);
-  const dateText=isNaN(date.getTime())?"":date.toLocaleString("ja-JP");
-  const type=detectQrType(item.content);
-  const openButton=getWebUrl(item.content)?'<button class="openItemBtn open-url">URLを開く</button>':"";
-  const callButton=getPhoneUrl(item.content)?'<button class="callItemBtn call-action">電話をかける</button>':"";
-  const emailButton=getMailtoUrl(item.content)?'<button class="emailItemBtn email-action">メールを作成</button>':"";
+ items.forEach(({item,index})=>{
+  const box=document.createElement("div");
+  box.className="history-item";
 
-  return `
-   <div class="history-item" data-id="${escapeHtml(item.id)}">
-    <div class="history-date">${escapeHtml(dateText)}</div>
-    <span class="type-label">${escapeHtml(type.label)}</span>
-    <div class="history-content">${escapeHtml(item.content)}</div>
-    <input type="text" class="nameInput" value="${escapeHtml(item.name)}" placeholder="名前">
-    <textarea class="memoInput" placeholder="メモ">${escapeHtml(item.memo)}</textarea>
-    <div class="history-actions">
-     <button class="saveItemBtn secondary">保存</button>
-     <button class="copyItemBtn secondary">コピー</button>
-     <button class="shareItemBtn secondary">共有</button>
-     <button class="showQrItemBtn qr-action">QR表示</button>
-     ${openButton}
-     ${callButton}
-     ${emailButton}
-     <button class="favoriteItemBtn star">${item.favorite?"★ お気に入り解除":"☆ お気に入り"}</button>
-     <button class="deleteItemBtn danger">削除</button>
-    </div>
-   </div>
-  `;
- }).join("");
-}
+  const title=document.createElement("strong");
+  title.textContent=item.name||"読み取り履歴";
+  box.appendChild(title);
 
-function findItem(id){
- return qrHistory.find(function(item){
-  return String(item.id)===String(id);
+  const type=document.createElement("span");
+  type.className="type-label";
+  type.textContent=typeName(detectQrType(item.content));
+  box.appendChild(type);
+
+  const content=document.createElement("div");
+  content.className="history-content";
+  content.textContent=item.content;
+  box.appendChild(content);
+
+  if(item.memo){
+   const memo=document.createElement("div");
+   memo.className="small";
+   memo.textContent="メモ："+item.memo;
+   box.appendChild(memo);
+  }
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  function addButton(label,fn,cls){
+   const b=document.createElement("button");
+   b.textContent=label;
+   if(cls)b.className=cls;
+   b.addEventListener("click",fn);
+   actions.appendChild(b);
+  }
+
+  addButton("コピー",()=>copyText(item.content));
+  addButton("共有",()=>shareText(item.content),"secondary");
+  addButton("QR表示",()=>showQrCode(item.content,item.name||"QRコード"),"secondary");
+  addButton(item.favorite?"★お気に入り":"☆お気に入り",()=>{
+   qrHistory[index].favorite=!qrHistory[index].favorite;
+   saveHistory();renderHistory();
+  },"secondary");
+  addButton("名前・メモ編集",()=>{
+   const name=prompt("名前を入力してください",item.name||"");
+   if(name===null)return;
+   const memo=prompt("メモを入力してください",item.memo||"");
+   if(memo===null)return;
+   qrHistory[index].name=name;
+   qrHistory[index].memo=memo;
+   saveHistory();renderHistory();
+  },"secondary");
+
+  const web=getWebUrl(item.content);
+  if(web)addButton("URLを開く",()=>window.open(web,"_blank","noopener,noreferrer"),"secondary");
+
+  const phone=getPhoneUrl(item.content);
+  if(phone)addButton("電話をかける",()=>window.location.href=phone,"secondary");
+
+  const mail=getMailtoUrl(item.content);
+  if(mail)addButton("メールを作成",()=>window.location.href=mail,"secondary");
+
+  addButton("削除",()=>{
+   if(confirm("この履歴を削除しますか？")){
+    qrHistory.splice(index,1);
+    saveHistory();renderHistory();
+   }
+  },"danger");
+
+  box.appendChild(actions);
+  list.appendChild(box);
  });
 }
 
-document.getElementById("historyList").addEventListener("click",async function(event){
- const card=event.target.closest(".history-item");
- if(!card)return;
- const item=findItem(card.dataset.id);
- if(!item)return;
-
- if(event.target.classList.contains("saveItemBtn")){
-  item.name=card.querySelector(".nameInput").value;
-  item.memo=card.querySelector(".memoInput").value;
-  saveHistory();
-  renderHistory();
- }
- if(event.target.classList.contains("copyItemBtn"))await copyText(item.content);
- if(event.target.classList.contains("shareItemBtn"))await shareText(item.content);
- if(event.target.classList.contains("showQrItemBtn")){
-  const title=item.name||"履歴のQRコード";
-  showQrCode(item.content,title);
- }
- if(event.target.classList.contains("openItemBtn"))openWebUrl(item.content);
- if(event.target.classList.contains("callItemBtn"))openPhone(item.content);
- if(event.target.classList.contains("emailItemBtn"))openEmail(item.content);
- if(event.target.classList.contains("favoriteItemBtn")){
-  item.favorite=!item.favorite;
-  saveHistory();
-  renderHistory();
- }
- if(event.target.classList.contains("deleteItemBtn")){
-  if(confirm("この履歴を削除しますか？")){
-   qrHistory=qrHistory.filter(function(entry){
-    return String(entry.id)!==String(item.id);
-   });
-   saveHistory();
-   renderHistory();
-  }
- }
-});
-
-document.getElementById("startBtn").addEventListener("click",startCamera);
-document.getElementById("stopBtn").addEventListener("click",stopCamera);
-document.getElementById("qrImage").addEventListener("change",function(event){
- scanImage(event.target.files[0]);
-});
-document.getElementById("copyCurrentBtn").addEventListener("click",function(){
- if(currentContent)copyText(currentContent);
-});
-document.getElementById("shareCurrentBtn").addEventListener("click",function(){
- if(currentContent)shareText(currentContent);
-});
-document.getElementById("openCurrentBtn").addEventListener("click",function(){
- if(currentContent)openWebUrl(currentContent);
-});
-document.getElementById("callCurrentBtn").addEventListener("click",function(){
- if(currentContent)openPhone(currentContent);
-});
-document.getElementById("emailCurrentBtn").addEventListener("click",function(){
- if(currentContent)openEmail(currentContent);
-});
-document.getElementById("showCurrentQrBtn").addEventListener("click",function(){
- if(currentContent)showQrCode(currentContent,"読み取り結果のQRコード");
-});
-document.getElementById("saveQrBtn").addEventListener("click",saveQrImage);
-document.getElementById("closeQrBtn").addEventListener("click",closeQrCode);
-
-document.getElementById("searchInput").addEventListener("input",renderHistory);
-document.getElementById("typeFilter").addEventListener("change",renderHistory);
-
-document.getElementById("allBtn").addEventListener("click",function(){
- favoriteOnly=false;
- renderHistory();
-});
-document.getElementById("favoriteBtn").addEventListener("click",function(){
- favoriteOnly=true;
- renderHistory();
-});
-
-document.getElementById("backupBtn").addEventListener("click",function(){
- const backupData={
+function backupHistory(){
+ const data={
   app:"QR Keeper",
   version:1,
   exportedAt:new Date().toISOString(),
   history:qrHistory
  };
- const json=JSON.stringify(backupData,null,2);
- const blob=new Blob([json],{type:"application/json"});
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
- const date=new Date().toISOString().slice(0,10);
- link.href=url;
- link.download="qr-keeper-backup-"+date+".json";
- document.body.appendChild(link);
- link.click();
- link.remove();
- setTimeout(function(){URL.revokeObjectURL(url);},1000);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="QR-Keeper-backup-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function restoreHistory(file){
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=function(){
+  try{
+   const text=reader.result;
+   const data=JSON.parse(text);
+   const source=Array.isArray(data)?data:data.history;
+   if(!Array.isArray(source))throw new Error("履歴データが見つかりません。");
+   const restored=source.map(normalizeItem).filter(Boolean);
+   if(restored.length===0)throw new Error("復元できる履歴がありません。");
+   if(!confirm(restored.length+"件の履歴を復元します。現在の履歴に追加しますか？"))return;
+   const combined=[...restored,...qrHistory];
+   qrHistory=combined.filter((v,i,a)=>a.findIndex(x=>x.content===v.content)===i).slice(0,100);
+   saveHistory();
+   renderHistory();
+   alert("履歴を復元しました。");
+  }catch(e){
+   alert("復元に失敗しました："+e.message);
+  }
+ };
+ reader.readAsText(file);
+}
+
+document.getElementById("startBtn").addEventListener("click",startCamera);
+document.getElementById("stopBtn").addEventListener("click",stopCamera);
+document.getElementById("qrImage").addEventListener("change",e=>scanImage(e.target.files[0]));
+document.getElementById("copyCurrentBtn").addEventListener("click",()=>copyText(currentContent));
+document.getElementById("shareCurrentBtn").addEventListener("click",()=>shareText(currentContent));
+document.getElementById("openUrlBtn").addEventListener("click",()=>{
+ const url=getWebUrl(currentContent);
+ if(url)window.open(url,"_blank","noopener,noreferrer");
+});
+document.getElementById("callBtn").addEventListener("click",()=>{
+ const url=getPhoneUrl(currentContent);
+ if(url)window.location.href=url;
+});
+document.getElementById("emailBtn").addEventListener("click",()=>{
+ const url=getMailtoUrl(currentContent);
+ if(url)window.location.href=url;
+});
+document.getElementById("showQrBtn").addEventListener("click",()=>showQrCode(currentContent,"読み取りQRコード"));
+document.getElementById("saveQrBtn").addEventListener("click",saveQrImage);
+document.getElementById("closeQrBtn").addEventListener("click",closeQrCode);
+document.getElementById("searchInput").addEventListener("input",renderHistory);
+document.getElementById("typeFilter").addEventListener("change",renderHistory);
+document.getElementById("favoriteOnly").addEventListener("change",renderHistory);
+document.getElementById("backupBtn").addEventListener("click",backupHistory);
+document.getElementById("restoreBtn").addEventListener("click",()=>document.getElementById("restoreFile").click());
+document.getElementById("restoreFile").addEventListener("change",e=>{
+ restoreHistory(e.target.files[0]);
+ e.target.value="";
 });
 
-document.getElementById("restoreFile").addEventListener("change",async function(event){
- const file=event.target.files[0];
- if(!file)return;
- try{
-  const text=await file.text();
-  const data=JSON.parse(text);
-  const source=Array.isArray(data)?data:data.history;
-  if(!Array.isArray(source))throw new Error("履歴データが見つかりません。");
-  const restored=source.map(normalizeItem).filter(Boolean);
-  if(restored.length===0)throw new Error("復元できる履歴がありません。");
-  if(!confirm(restored.length+"件の履歴を復元します。現在の履歴に追加しますか？")){
- 
+renderHistory();
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("./sw.js")
+   .then(()=>console.log("QR Keeper Service Worker登録完了"))
+   .catch(error=>console.error("Service Worker登録エラー:",error));
+ });
+}
+</script>
+</body>
+</html>
