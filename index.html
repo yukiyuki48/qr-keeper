@@ -34,6 +34,8 @@ input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd
 .history-actions button{padding:8px 11px}
 .star{background:#fef3c7;color:#92400e}
 .open-url{background:#15803d}
+.call-action{background:#0f766e}
+.email-action{background:#7c3aed}
 .empty{color:#64748b;text-align:center;padding:18px 0}
 .small{font-size:12px;color:#64748b}
 .file-input{display:none}
@@ -67,13 +69,14 @@ input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd
 <button id="copyCurrentBtn" class="secondary" disabled>コピー</button>
 <button id="shareCurrentBtn" class="secondary" disabled>共有</button>
 <button id="openCurrentBtn" class="open-url" disabled>URLを開く</button>
+<button id="callCurrentBtn" class="call-action" disabled>電話をかける</button>
+<button id="emailCurrentBtn" class="email-action" disabled>メールを作成</button>
 </div>
 </section>
 
 <section class="panel">
 <h2>履歴管理</h2>
 <input id="searchInput" type="text" placeholder="履歴を検索（内容・名前・メモ）">
-
 <p class="filter-title">種類で絞り込む</p>
 <select id="typeFilter">
 <option value="all">すべての種類</option>
@@ -83,7 +86,6 @@ input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd
 <option value="wifi">📶 Wi-Fi</option>
 <option value="text">📝 テキスト</option>
 </select>
-
 <div class="actions">
 <button id="allBtn" class="light">すべて表示</button>
 <button id="favoriteBtn" class="light">★ お気に入りのみ</button>
@@ -119,19 +121,10 @@ function makeId(){
 
 function detectQrType(content){
  const value=String(content).trim();
-
- if(/^WIFI:/i.test(value)){
-  return {type:"wifi",label:"📶 Wi-Fi"};
- }
- if(/^https?:\/\//i.test(value)){
-  return {type:"url",label:"🌐 URL"};
- }
- if(/^tel:/i.test(value)||/^\+?[0-9][0-9\s().-]{5,}$/.test(value)){
-  return {type:"phone",label:"📞 電話"};
- }
- if(/^mailto:/i.test(value)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
-  return {type:"email",label:"✉️ メール"};
- }
+ if(/^WIFI:/i.test(value))return {type:"wifi",label:"📶 Wi-Fi"};
+ if(/^https?:\/\//i.test(value))return {type:"url",label:"🌐 URL"};
+ if(/^tel:/i.test(value)||/^\+?[0-9][0-9\s().-]{5,}$/.test(value))return {type:"phone",label:"📞 電話"};
+ if(/^mailto:/i.test(value)||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))return {type:"email",label:"✉️ メール"};
  return {type:"text",label:"📝 テキスト"};
 }
 
@@ -190,6 +183,31 @@ function getWebUrl(content){
  return null;
 }
 
+function getPhoneUrl(content){
+ let value=String(content).trim();
+ if(/^tel:/i.test(value)){
+  value=value.replace(/^tel:/i,"").split(/[;,?]/)[0];
+ }
+ const number=value.replace(/[^\d+]/g,"");
+ if(!/^\+?\d{6,15}$/.test(number))return null;
+ return "tel:"+number;
+}
+
+function getMailtoUrl(content){
+ const value=String(content).trim();
+ if(/^mailto:/i.test(value)){
+  try{
+   const url=new URL(value);
+   if(url.protocol==="mailto:"&&url.pathname)return url.href;
+  }catch(error){}
+  return null;
+ }
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)){
+  return "mailto:"+value;
+ }
+ return null;
+}
+
 function openWebUrl(content){
  const url=getWebUrl(content);
  if(!url){
@@ -197,6 +215,24 @@ function openWebUrl(content){
   return;
  }
  window.open(url,"_blank","noopener,noreferrer");
+}
+
+function openPhone(content){
+ const url=getPhoneUrl(content);
+ if(!url){
+  alert("有効な電話番号ではありません。");
+  return;
+ }
+ window.location.href=url;
+}
+
+function openEmail(content){
+ const url=getMailtoUrl(content);
+ if(!url){
+  alert("有効なメールアドレスではありません。");
+  return;
+ }
+ window.location.href=url;
 }
 
 function showResult(content){
@@ -208,6 +244,8 @@ function showResult(content){
  document.getElementById("copyCurrentBtn").disabled=false;
  document.getElementById("shareCurrentBtn").disabled=false;
  document.getElementById("openCurrentBtn").disabled=!getWebUrl(content);
+ document.getElementById("callCurrentBtn").disabled=!getPhoneUrl(content);
+ document.getElementById("emailCurrentBtn").disabled=!getMailtoUrl(content);
 }
 
 function addHistory(content){
@@ -329,7 +367,6 @@ function renderHistory(){
  const filtered=qrHistory.filter(function(item){
   const combined=[item.content,item.name,item.memo].join(" ").toLowerCase();
   const type=detectQrType(item.content).type;
-
   return (!favoriteOnly||item.favorite)
    &&combined.includes(keyword)
    &&(selectedType==="all"||type===selectedType);
@@ -348,6 +385,8 @@ function renderHistory(){
   const dateText=isNaN(date.getTime())?"":date.toLocaleString("ja-JP");
   const type=detectQrType(item.content);
   const openButton=getWebUrl(item.content)?'<button class="openItemBtn open-url">URLを開く</button>':"";
+  const callButton=getPhoneUrl(item.content)?'<button class="callItemBtn call-action">電話をかける</button>':"";
+  const emailButton=getMailtoUrl(item.content)?'<button class="emailItemBtn email-action">メールを作成</button>':"";
 
   return `
    <div class="history-item" data-id="${escapeHtml(item.id)}">
@@ -361,6 +400,8 @@ function renderHistory(){
      <button class="copyItemBtn secondary">コピー</button>
      <button class="shareItemBtn secondary">共有</button>
      ${openButton}
+     ${callButton}
+     ${emailButton}
      <button class="favoriteItemBtn star">${item.favorite?"★ お気に入り解除":"☆ お気に入り"}</button>
      <button class="deleteItemBtn danger">削除</button>
     </div>
@@ -390,6 +431,8 @@ document.getElementById("historyList").addEventListener("click",async function(e
  if(event.target.classList.contains("copyItemBtn"))await copyText(item.content);
  if(event.target.classList.contains("shareItemBtn"))await shareText(item.content);
  if(event.target.classList.contains("openItemBtn"))openWebUrl(item.content);
+ if(event.target.classList.contains("callItemBtn"))openPhone(item.content);
+ if(event.target.classList.contains("emailItemBtn"))openEmail(item.content);
  if(event.target.classList.contains("favoriteItemBtn")){
   item.favorite=!item.favorite;
   saveHistory();
@@ -419,6 +462,12 @@ document.getElementById("shareCurrentBtn").addEventListener("click",function(){
 });
 document.getElementById("openCurrentBtn").addEventListener("click",function(){
  if(currentContent)openWebUrl(currentContent);
+});
+document.getElementById("callCurrentBtn").addEventListener("click",function(){
+ if(currentContent)openPhone(currentContent);
+});
+document.getElementById("emailCurrentBtn").addEventListener("click",function(){
+ if(currentContent)openEmail(currentContent);
 });
 document.getElementById("searchInput").addEventListener("input",renderHistory);
 document.getElementById("typeFilter").addEventListener("change",renderHistory);
