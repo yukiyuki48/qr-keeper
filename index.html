@@ -8,74 +8,24 @@
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 * { box-sizing: border-box; }
-body {
-  margin: 0;
-  padding: 18px;
-  font-family: sans-serif;
-  background: #f3f5f8;
-  color: #222;
-}
-.container { max-width: 600px; margin: auto; }
-h1 { text-align: center; color: #2457a7; }
-.panel {
-  background: white;
-  padding: 16px;
-  margin: 14px 0;
-  border-radius: 12px;
-  box-shadow: 0 2px 7px #00000012;
-}
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 14px;
-  margin: 4px 3px 4px 0;
-  background: #2457a7;
-  color: white;
-  font-size: 14px;
-}
-button.secondary { background: #667085; }
-button.danger { background: #c0392b; }
-button.favorite { background: #e39b00; }
-input, textarea {
-  width: 100%;
-  padding: 11px;
-  margin: 6px 0;
-  border: 1px solid #ccc;
-  border-radius: 7px;
-  font-size: 15px;
-}
-textarea { min-height: 65px; resize: vertical; }
-.small { font-size: 13px; color: #666; }
-#reader { width: 100%; }
-#result {
-  overflow-wrap: anywhere;
-  padding: 10px;
-  background: #f2f5fa;
-  border-radius: 7px;
-  min-height: 42px;
-}
-.history-item {
-  border-top: 1px solid #ddd;
-  padding: 13px 0;
-}
-.history-content {
-  overflow-wrap: anywhere;
-  background: #f5f6f8;
-  padding: 9px;
-  border-radius: 6px;
-  margin: 7px 0;
-}
-#image-reader {
-  position: fixed;
-  left: -10000px;
-  top: 0;
-  width: 300px;
-  height: 300px;
-  overflow: hidden;
-}
+body { margin:0; padding:18px; font-family:sans-serif; background:#f3f5f8; color:#222; }
+.container { max-width:600px; margin:auto; }
+h1 { text-align:center; color:#2457a7; }
+.panel { background:white; padding:16px; margin:14px 0; border-radius:12px; box-shadow:0 2px 7px #00000012; }
+button { border:0; border-radius:8px; padding:11px 14px; margin:4px 3px 4px 0; background:#2457a7; color:white; font-size:14px; }
+button.secondary { background:#667085; }
+button.danger { background:#c0392b; }
+button.favorite { background:#e39b00; }
+input, textarea { width:100%; padding:11px; margin:6px 0; border:1px solid #ccc; border-radius:7px; font-size:15px; }
+textarea { min-height:65px; resize:vertical; }
+.small { font-size:13px; color:#666; }
+#reader { width:100%; }
+#result { overflow-wrap:anywhere; padding:10px; background:#f2f5fa; border-radius:7px; min-height:42px; }
+.history-item { border-top:1px solid #ddd; padding:13px 0; }
+.history-content { overflow-wrap:anywhere; background:#f5f6f8; padding:9px; border-radius:6px; margin:7px 0; }
+#image-reader { position:fixed; left:-10000px; top:0; width:300px; height:300px; overflow:hidden; }
 </style>
 </head>
-
 <body>
 <div class="container">
 
@@ -83,60 +33,48 @@ textarea { min-height: 65px; resize: vertical; }
 <p style="text-align:center">QRコードを読み取り、保存・整理しよう</p>
 
 <section class="panel">
-  <h3>① カメラで読み取る</h3>
-  <div id="reader"></div>
-  <button id="startBtn">カメラ起動</button>
-  <button id="stopBtn" class="secondary">カメラ停止</button>
-  <p id="status" class="small">待機中</p>
+<h3>① カメラで読み取る</h3>
+<div id="reader"></div>
+<button id="startBtn">カメラ起動</button>
+<button id="stopBtn" class="secondary">カメラ停止</button>
+<p id="status" class="small">待機中</p>
 </section>
 
 <section class="panel">
-  <h3>② 画像から読み取る</h3>
-  <p class="small">スマホに保存したQRコード画像を選択してください。</p>
-  <input id="imageFile" type="file" accept="image/*">
-  <p class="small">画像を選ぶと自動で読み取ります。</p>
-  <div id="image-reader"></div>
+<h3>② 画像から読み取る</h3>
+<p class="small">スマホに保存したQRコード画像を選択してください。</p>
+<input id="imageFile" type="file" accept="image/*">
+<p class="small">画像を選ぶと自動で読み取ります。</p>
+<div id="image-reader"></div>
 </section>
 
 <section class="panel">
-  <h3>③ 読み取り結果</h3>
-  <div id="result">まだ読み取っていません</div>
-  <button id="copyResultBtn">結果をコピー</button>
-  <button id="shareBtn" class="secondary">共有</button>
+<h3>③ 読み取り結果</h3>
+<div id="result">まだ読み取っていません</div>
+<button id="copyResultBtn">結果をコピー</button>
+<button id="shareBtn" class="secondary">共有</button>
 </section>
 
 <section class="panel">
-  <h3>④ 保存履歴</h3>
-  <p>保存件数：<strong id="count">0</strong> 件</p>
-  <input id="search" placeholder="名前・メモ・QR内容で検索">
-  <button id="allBtn">すべて</button>
-  <button id="favBtn" class="favorite">★ お気に入り</button>
-  <div id="history"></div>
-  <button id="clearBtn" class="danger">履歴をすべて削除</button>
+<h3>④ 保存履歴</h3>
+<p>保存件数：<strong id="count">0</strong> 件</p>
+<input id="search" placeholder="名前・メモ・QR内容で検索">
+<button id="allBtn">すべて</button>
+<button id="favBtn" class="favorite">★ お気に入り</button>
+<div id="history"></div>
+<button id="clearBtn" class="danger">履歴をすべて削除</button>
 </section>
 
 <section class="panel">
-  <h3>⑤ バックアップ・復元</h3>
-  <p class="small">
-    QR履歴をファイルに保存できます。
-    スマホの機種変更やブラウザのデータ消去に備えて、
-    定期的にバックアップしてください。
-  </p>
-
-  <button id="backupBtn">バックアップを保存</button>
-
-  <hr style="border:0;border-top:1px solid #ddd;margin:15px 0">
-
-  <p><strong>バックアップから復元</strong></p>
-  <p class="small">
-    保存済みのQR Keeperバックアップファイルを選択してください。
-    復元すると現在の履歴は置き換わります。
-  </p>
-
-  <input id="restoreFile" type="file" accept=".json,application/json">
-  <button id="restoreBtn" class="secondary">選択したファイルから復元</button>
-
-  <p class="small" id="backupStatus"></p>
+<h3>⑤ バックアップ・復元</h3>
+<p class="small">QR履歴をJSONファイルとして保存できます。</p>
+<button id="backupBtn">バックアップを保存</button>
+<hr style="border:0;border-top:1px solid #ddd;margin:15px 0">
+<p><strong>バックアップから復元</strong></p>
+<p class="small">復元すると現在の履歴は置き換わります。先にバックアップを保存してください。</p>
+<input id="restoreFile" type="file" accept=".json,application/json">
+<button id="restoreBtn" class="secondary">選択したファイルから復元</button>
+<p class="small" id="backupStatus"></p>
 </section>
 
 </div>
@@ -148,33 +86,40 @@ let currentResult = "";
 let scanLocked = false;
 let currentFilter = "all";
 
+function normalizeItem(item) {
+  if (typeof item === "string") {
+    return {
+      id: Date.now() + Math.random(),
+      content: item,
+      name: "",
+      memo: "",
+      favorite: false,
+      date: new Date().toISOString()
+    };
+  }
+
+  if (!item || typeof item !== "object") return null;
+
+  const content = item.content || item.text || item.value || "";
+
+  if (typeof content !== "string" || !content.trim()) return null;
+
+  return {
+    ...item,
+    id: item.id || Date.now() + Math.random(),
+    content: content,
+    name: item.name || "",
+    memo: item.memo || "",
+    favorite: !!item.favorite,
+    date: item.date || new Date().toISOString()
+  };
+}
+
 function loadHistory() {
   try {
     const data = JSON.parse(localStorage.getItem("qrHistory") || "[]");
-
-    return Array.isArray(data) ? data.map(item => {
-      if (typeof item === "string") {
-        return {
-          id: Date.now() + Math.random(),
-          content: item,
-          name: "",
-          memo: "",
-          favorite: false,
-          date: new Date().toISOString()
-        };
-      }
-
-      return {
-        ...item,
-        id: item.id || Date.now() + Math.random(),
-        content: item.content || item.text || "",
-        name: item.name || "",
-        memo: item.memo || "",
-        favorite: !!item.favorite,
-        date: item.date || new Date().toISOString()
-      };
-    }) : [];
-
+    if (!Array.isArray(data)) return [];
+    return data.map(normalizeItem).filter(Boolean);
   } catch (e) {
     return [];
   }
@@ -202,11 +147,7 @@ function saveHistory(content) {
   };
 
   qrHistory.unshift(item);
-
-  if (qrHistory.length > 100) {
-    qrHistory = qrHistory.slice(0, 100);
-  }
-
+  if (qrHistory.length > 100) qrHistory = qrHistory.slice(0, 100);
   saveAll();
 }
 
@@ -221,7 +162,6 @@ async function startScan() {
     showStatus("読み取りライブラリを読み込めません。");
     return;
   }
-
   if (cameraRunning) return;
 
   try {
@@ -231,13 +171,11 @@ async function startScan() {
     await scanner.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 250, height: 250 } },
-      async (decodedText) => {
+      async decodedText => {
         if (scanLocked) return;
         scanLocked = true;
-
         displayResult(decodedText);
         showStatus("読み取り成功！履歴に保存しました。");
-
         await stopScan();
       },
       () => {}
@@ -245,7 +183,6 @@ async function startScan() {
 
     cameraRunning = true;
     showStatus("カメラ起動中です。QRコードを映してください。");
-
   } catch (error) {
     showStatus("カメラを起動できませんでした。");
     console.error(error);
@@ -256,14 +193,12 @@ async function startScan() {
 
 async function stopScan() {
   if (!scanner || !cameraRunning) return;
-
   try {
     await scanner.stop();
     await scanner.clear();
   } catch (error) {
     console.log(error);
   }
-
   scanner = null;
   cameraRunning = false;
   showStatus("カメラ停止中");
@@ -276,37 +211,25 @@ async function scanImage(event) {
   let imageScanner = null;
 
   try {
-    if (!window.Html5Qrcode) {
-      throw new Error("読み取りライブラリが読み込まれていません");
-    }
-
-    if (cameraRunning) {
-      await stopScan();
-    }
+    if (!window.Html5Qrcode) throw new Error("ライブラリが読み込まれていません");
+    if (cameraRunning) await stopScan();
 
     showStatus("画像を解析しています...");
-
     imageScanner = new Html5Qrcode("image-reader");
 
     const decodedText = await imageScanner.scanFile(file, false);
-
     displayResult(decodedText);
 
     showStatus("画像の読み取りに成功しました！");
     alert("QRコードを読み取り、履歴に保存しました！");
-
   } catch (error) {
     console.error("画像読み取りエラー:", error);
     showStatus("画像からQRコードを読み取れませんでした。");
-    alert("読み取りできませんでした。\nQRコードが鮮明に写った画像を選んでください。");
-
+    alert("読み取りできませんでした。QRコードが鮮明に写った画像を選んでください。");
   } finally {
     if (imageScanner) {
-      try {
-        imageScanner.clear();
-      } catch (e) {}
+      try { imageScanner.clear(); } catch (e) {}
     }
-
     event.target.value = "";
   }
 }
@@ -325,7 +248,6 @@ async function copyResult() {
     alert("コピーする結果がありません。");
     return;
   }
-
   await copyText(currentResult);
 }
 
@@ -334,7 +256,6 @@ async function shareResult() {
     alert("共有する結果がありません。");
     return;
   }
-
   if (navigator.share) {
     try {
       await navigator.share({ text: currentResult });
@@ -354,19 +275,12 @@ function setFilter(filter) {
 function renderHistory() {
   const list = document.getElementById("history");
   const keyword = document.getElementById("search").value.toLowerCase();
-
   list.innerHTML = "";
 
   const filtered = qrHistory.filter(item => {
-    const text = (
-      item.content + " " + item.name + " " + item.memo
-    ).toLowerCase();
-
-    const matchSearch = text.includes(keyword);
-    const matchFavorite =
-      currentFilter === "all" || item.favorite;
-
-    return matchSearch && matchFavorite;
+    const text = (item.content + " " + item.name + " " + item.memo).toLowerCase();
+    return text.includes(keyword) &&
+      (currentFilter === "all" || item.favorite);
   });
 
   document.getElementById("count").textContent = qrHistory.length;
@@ -409,10 +323,7 @@ function renderHistory() {
 
     const favoriteBtn = document.createElement("button");
     favoriteBtn.className = item.favorite ? "favorite" : "secondary";
-    favoriteBtn.textContent = item.favorite
-      ? "★ お気に入り解除"
-      : "☆ お気に入り";
-
+    favoriteBtn.textContent = item.favorite ? "★ お気に入り解除" : "☆ お気に入り";
     favoriteBtn.addEventListener("click", () => {
       item.favorite = !item.favorite;
       saveAll();
@@ -430,27 +341,125 @@ function renderHistory() {
       saveAll();
     });
 
-    div.append(
-      title, date, content,
-      nameInput, memoInput,
-      favoriteBtn, copyBtn, deleteBtn
-    );
-
+    div.append(title, date, content, nameInput, memoInput, favoriteBtn, copyBtn, deleteBtn);
     list.appendChild(div);
   });
 }
 
 function clearHistory() {
   if (!confirm("履歴をすべて削除しますか？")) return;
-
   qrHistory = [];
   saveAll();
 }
 
-// バックアップをJSONファイルで保存
 function backupHistory() {
   try {
     const backupData = {
+      app: "QR Keeper",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      history: qrHistory
+    };
+
+    const blob = new Blob([JSON.stringify(backupData, null, 2)], {
+      type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = "QR-Keeper-backup-" + date + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    document.getElementById("backupStatus").textContent =
+      "バックアップ保存完了：" + qrHistory.length + "件";
+  } catch (error) {
+    console.error(error);
+    alert("バックアップを作成できませんでした。");
+  }
+}
+
+async function restoreHistory() {
+  const fileInput = document.getElementById("restoreFile");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("先にバックアップファイルを選択してください。");
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    let source;
+
+    if (Array.isArray(data)) {
+      source = data;
+    } else if (data && Array.isArray(data.history)) {
+      source = data.history;
+    } else {
+      throw new Error("バックアップの形式が正しくありません。");
+    }
+
+    const normalized = source.map(normalizeItem).filter(Boolean);
+    const skipped = source.length - normalized.length;
+
+    if (normalized.length === 0) {
+      throw new Error("復元できるQRコードデータがありません。");
+    }
+
+    if (!confirm(
+      normalized.length + "件のQR履歴を復元します。\n" +
+      skipped + "件の空データは除外します。\n" +
+      "現在の履歴は置き換わります。\n実行しますか？"
+    )) {
+      return;
+    }
+
+    qrHistory = normalized.slice(0, 100);
+    saveAll();
+
+    document.getElementById("backupStatus").textContent =
+      "復元完了：" + qrHistory.length + "件／除外：" + skipped + "件";
+
+    alert(
+      "復元が完了しました！\n" +
+      "復元：" + qrHistory.length + "件\n" +
+      "除外：" + skipped + "件"
+    );
+
+  } catch (error) {
+    console.error(error);
+    alert("復元できませんでした。\n" + error.message);
+  } finally {
+    fileInput.value = "";
+  }
+}
+
+document.getElementById("startBtn").addEventListener("click", startScan);
+document.getElementById("stopBtn").addEventListener("click", stopScan);
+document.getElementById("imageFile").addEventListener("change", scanImage);
+document.getElementById("copyResultBtn").addEventListener("click", copyResult);
+document.getElementById("shareBtn").addEventListener("click", shareResult);
+document.getElementById("search").addEventListener("input", renderHistory);
+document.getElementById("allBtn").addEventListener("click", () => setFilter("all"));
+document.getElementById("favBtn").addEventListener("click", () => setFilter("favorite"));
+document.getElementById("clearBtn").addEventListener("click", clearHistory);
+document.getElementById("backupBtn").addEventListener("click", backupHistory);
+document.getElementById("restoreBtn").addEventListener("click", restoreHistory);
+
+renderHistory();
+</script>
+</body>
+</html>
+Data = {
       app: "QR Keeper",
       version: 1,
       exportedAt: new Date().toISOString(),
