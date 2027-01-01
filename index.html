@@ -44,6 +44,7 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 .type-text{background:#e2e8f0;color:#475569}
 .filter-title{font-size:13px;font-weight:700;margin:12px 0 4px}
 .field-label{font-size:13px;font-weight:700;color:#475569;display:block;margin-top:8px}
+#historyCount{background:#f1f5f9;padding:10px;border-radius:8px;font-weight:700;margin:12px 0}
 </style>
 </head>
 <body>
@@ -310,7 +311,12 @@ function renderHistory(){
  });
 
  items=sortItems(items);
- $("historyCount").textContent="表示 "+items.length+"件 ／ 保存 "+qrHistory.length+"件";
+
+ const favoriteCount=qrHistory.filter(item=>item.favorite).length;
+
+ $("historyCount").textContent=
+  "表示 "+items.length+"件 ／ 保存 "+qrHistory.length+
+  "件 ／ ★お気に入り "+favoriteCount+"件";
 
  if(items.length===0){
   list.innerHTML='<p class="empty">履歴はありません。</p>';
