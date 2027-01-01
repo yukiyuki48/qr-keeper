@@ -93,6 +93,7 @@ input[type=checkbox]{width:auto}
 
 <section class="panel">
 <h2>バックアップ</h2>
+<p class="small">履歴とメモをJSONファイルに保存・復元できます。</p>
 <div class="actions">
 <button id="backupBtn">JSONバックアップ</button>
 <button id="restoreBtn" class="secondary">バックアップ復元</button>
@@ -130,8 +131,9 @@ try{
 }catch(e){qrHistory=[];}
 
 function saveHistory(){
- try{localStorage.setItem("qrHistory",JSON.stringify(qrHistory));}
- catch(e){alert("履歴を保存できませんでした。");}
+ try{
+  localStorage.setItem("qrHistory",JSON.stringify(qrHistory));
+ }catch(e){alert("履歴を保存できませんでした。");}
 }
 
 function detectType(value){
@@ -276,7 +278,7 @@ function renderHistory(){
  const filter=document.getElementById("typeFilter").value;
  const favoriteOnly=document.getElementById("favoriteOnly").checked;
 
- const items=qrHistory.map((item,index)=>({item,index})).filter(({item})=>{
+ const items=qrHistory.map(item=>item).filter(item=>{
   const type=detectType(item.content);
   const text=(item.content+" "+item.memo+" "+item.name).toLowerCase();
   return (!keyword||text.includes(keyword))
@@ -289,7 +291,7 @@ function renderHistory(){
   return;
  }
 
- items.forEach(({item,index})=>{
+ items.forEach(item=>{
   const card=document.createElement("div");
   card.className="history-item";
 
@@ -307,7 +309,6 @@ function renderHistory(){
   content.textContent=item.content;
   card.appendChild(content);
 
-  // メモ欄はボタンなしで常に表示
   const memo=document.createElement("input");
   memo.type="text";
   memo.className="memo-input";
@@ -315,11 +316,8 @@ function renderHistory(){
   memo.value=item.memo||"";
   memo.setAttribute("aria-label","履歴のメモ");
   memo.addEventListener("input",function(){
-   const target=qrHistory.find(entry=>entry===item);
-   if(target){
-    target.memo=this.value;
-    saveHistory();
-   }
+   item.memo=this.value;
+   saveHistory();
   });
   card.appendChild(memo);
 
@@ -377,17 +375,30 @@ function clearAllHistory(){
  alert("すべての履歴を削除しました。");
 }
 
+/* Android向けバックアップ保存 */
 function backupHistory(){
- const data={app:"QR Keeper",version:1,exportedAt:new Date().toISOString(),history:qrHistory};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const link=document.createElement("a");
- link.href=url;
- link.download="QR-Keeper-backup-"+new Date().toISOString().slice(0,10)+".json";
- document.body.appendChild(link);
- link.click();
- link.remove();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+ try{
+  const data={
+   app:"QR Keeper",
+   version:1,
+   exportedAt:new Date().toISOString(),
+   history:qrHistory
+  };
+  const json=JSON.stringify(data,null,2);
+  const blob=new Blob([json],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  const date=new Date().toISOString().slice(0,10);
+  link.href=url;
+  link.download="QR-Keeper-backup-"+date+".json";
+  link.style.display="none";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+ }catch(e){
+  alert("バックアップを作成できませんでした。\n"+e.message);
+ }
 }
 
 function restoreHistory(file){
