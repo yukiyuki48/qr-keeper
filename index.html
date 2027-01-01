@@ -36,7 +36,12 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 .empty{color:#64748b;text-align:center;padding:18px 0}
 .small{font-size:12px;color:#64748b}
 .file-input{display:none}
-.type-label{display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;margin:8px 0}
+.type-label{display:inline-block;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;margin:8px 0}
+.type-url{background:#dbeafe;color:#1d4ed8}
+.type-phone{background:#dcfce7;color:#15803d}
+.type-email{background:#ffedd5;color:#c2410c}
+.type-wifi{background:#f3e8ff;color:#7e22ce}
+.type-text{background:#e2e8f0;color:#475569}
 .filter-title{font-size:13px;font-weight:700;margin:12px 0 4px}
 .field-label{font-size:13px;font-weight:700;color:#475569;display:block;margin-top:8px}
 </style>
@@ -88,10 +93,10 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 
 <p class="filter-title">並び替え</p>
 <select id="sortOrder">
-<option value="newest">新しい順（初期設定）</option>
-<option value="titleAsc">タイトル昇順（あいうえお・A〜Z）</option>
-<option value="titleDesc">タイトル降順（逆順）</option>
-<option value="category">カテゴリ順（URL・TEL・メール・Wi-Fi・テキスト）</option>
+<option value="newest">新しい順</option>
+<option value="titleAsc">タイトル昇順</option>
+<option value="titleDesc">タイトル降順</option>
+<option value="category">カテゴリ順</option>
 </select>
 
 <div class="actions">
@@ -161,13 +166,32 @@ function typeName(type){
  }[type]||"📝 テキスト";
 }
 
+function typeClass(type){
+ return "type-"+({
+  url:"url",
+  phone:"phone",
+  email:"email",
+  wifi:"wifi",
+  text:"text"
+ }[type]||"text");
+}
+
+function setTypeLabel(element,type){
+ element.className="type-label "+typeClass(type);
+ element.textContent=typeName(type);
+}
+
 function setCurrent(content){
  currentContent=content;
  currentType=detectType(content);
  const existing=qrHistory.find(x=>x.content===content);
  currentItemId=existing?existing.id:null;
 
- $("currentType").innerHTML='<span class="type-label">'+typeName(currentType)+'</span>';
+ $("currentType").innerHTML="";
+ const label=document.createElement("span");
+ setTypeLabel(label,currentType);
+ $("currentType").appendChild(label);
+
  $("currentResult").textContent=content;
  $("currentTitle").value=existing?existing.title:"";
  $("currentTitle").disabled=false;
@@ -255,13 +279,9 @@ function sortItems(items){
  const result=[...items];
 
  if(mode==="titleAsc"){
-  result.sort((a,b)=>
-   (a.title||"").localeCompare(b.title||"","ja",{numeric:true,sensitivity:"base"})
-  );
+  result.sort((a,b)=>(a.title||"").localeCompare(b.title||"","ja",{numeric:true,sensitivity:"base"}));
  }else if(mode==="titleDesc"){
-  result.sort((a,b)=>
-   (b.title||"").localeCompare(a.title||"","ja",{numeric:true,sensitivity:"base"})
-  );
+  result.sort((a,b)=>(b.title||"").localeCompare(a.title||"","ja",{numeric:true,sensitivity:"base"}));
  }else if(mode==="category"){
   const order={url:0,phone:1,email:2,wifi:3,text:4};
   result.sort((a,b)=>
@@ -290,7 +310,6 @@ function renderHistory(){
  });
 
  items=sortItems(items);
-
  $("historyCount").textContent="表示 "+items.length+"件 ／ 保存 "+qrHistory.length+"件";
 
  if(items.length===0){
@@ -314,7 +333,9 @@ function renderHistory(){
   });
 
   const type=document.createElement("div");
-  type.innerHTML='<span class="type-label">'+typeName(item.type)+'</span>';
+  const label=document.createElement("span");
+  setTypeLabel(label,item.type);
+  type.appendChild(label);
 
   const content=document.createElement("div");
   content.className="history-content";
