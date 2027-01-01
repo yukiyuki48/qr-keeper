@@ -855,7 +855,7 @@ function renderFolderOptions(){
 }
 
 // ===== フォルダ追加 =====
-$("addFolderBtn").onclick=function(){
+$("addFolderBtn").addEventListener("click",function(){
  const input=$("newFolderName");
  const name=input.value.trim();
 
@@ -875,20 +875,6 @@ $("addFolderBtn").onclick=function(){
  renderFolderOptions();
  renderHistory();
  alert("フォルダを追加しました！");
-};
- const input=$("newFolderName");
- const name=input.value.trim();
-
- if(!name)return alert("フォルダ名を入力してください。");
- if(name==="未分類"||qrFolders.includes(name)){
-  return alert("そのフォルダ名は使用できません。");
- }
-
- qrFolders.push(name);
- saveFolders();
- input.value="";
- renderFolderOptions();
- renderHistory();
 });
 
 // ===== バックアップ出力 =====
