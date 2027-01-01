@@ -1,4 +1,3 @@
-HTML
 
 <!DOCTYPE html>
 <html lang="ja">
@@ -10,52 +9,39 @@ HTML
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      padding: 24px 18px;
-      background: #101827;
-      color: white;
+      margin: 0; padding: 24px 18px;
+      background: #101827; color: white;
       font-family: sans-serif;
     }
-    h1 { text-align: center; margin: 28px 0 8px; }
+    h1 { text-align: center; margin-top: 28px; }
     .sub { text-align: center; color: #b8c4d6; }
+    button, input, textarea {
+      width: 100%; padding: 13px; margin: 7px 0;
+      border: 0; border-radius: 10px; font-size: 15px;
+    }
     button {
-      width: 100%;
-      padding: 15px;
-      margin: 8px 0;
-      border: 0;
-      border-radius: 12px;
-      background: #20b98a;
-      color: white;
-      font-size: 16px;
+      background: #20b98a; color: white;
       font-weight: bold;
     }
     button.secondary { background: #29364a; }
     button.danger { background: #713b46; }
+    input, textarea {
+      background: #29364a; color: white;
+      border: 1px solid #536178;
+    }
     .panel {
-      margin-top: 20px;
-      padding: 16px;
-      border-radius: 14px;
-      background: #1c293b;
+      margin-top: 20px; padding: 16px;
+      border-radius: 14px; background: #1c293b;
     }
-    #reader {
-      width: 100%;
-      overflow: hidden;
-      border-radius: 12px;
-    }
-    #result {
-      overflow-wrap: anywhere;
-      color: #80e6c2;
-    }
+    #reader { width: 100%; overflow: hidden; }
+    #result { overflow-wrap: anywhere; color: #80e6c2; }
     .history-item {
-      padding: 12px 0;
+      padding: 14px 0;
       border-bottom: 1px solid #39465a;
-      overflow-wrap: anywhere;
     }
-    .small {
-      color: #9eacc0;
-      font-size: 12px;
-    }
+    .small { color: #9eacc0; font-size: 12px; }
     .hidden { display: none; }
+    .item-title { font-weight: bold; margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -78,7 +64,8 @@ HTML
   </section>
 
   <section class="panel">
-    <h3>保存した履歴</h3>
+    <h3>保存したQRコード</h3>
+    <p class="small">名前やメモを自由に登録できます。</p>
     <div id="history"></div>
     <button class="danger" onclick="clearHistory()">履歴をすべて削除</button>
   </section>
@@ -86,7 +73,25 @@ HTML
 <script>
   let scanner = null;
   let currentResult = "";
-  let history = JSON.parse(localStorage.getItem("qrHistory") || "[]");
+
+  // 以前の履歴をそのまま引き継ぐ
+  let history = [];
+  try {
+    history = JSON.parse(localStorage.getItem("qrHistory") || "[]");
+    if (!Array.isArray(history)) history = [];
+  } catch (e) {
+    history = [];
+  }
+
+  // 旧データにも名前・メモ欄を追加
+  history.forEach(item => {
+    if (!item.name) item.name = "";
+    if (!item.memo) item.memo = "";
+  });
+
+  function saveAll() {
+    localStorage.setItem("qrHistory", JSON.stringify(history));
+  }
 
   function showStatus(message) {
     document.getElementById("status").textContent = message;
@@ -95,11 +100,13 @@ HTML
   function saveHistory(value) {
     const item = {
       value: value,
+      name: "",
+      memo: "",
       date: new Date().toLocaleString("ja-JP")
     };
     history.unshift(item);
     history = history.slice(0, 100);
-    localStorage.setItem("qrHistory", JSON.stringify(history));
+    saveAll();
     renderHistory();
   }
 
@@ -112,41 +119,65 @@ HTML
       return;
     }
 
-    history.forEach((item) => {
+    history.forEach((item, index) => {
       const box = document.createElement("div");
       box.className = "history-item";
 
       const date = document.createElement("div");
       date.className = "small";
-      date.textContent = item.date;
+      date.textContent = item.date || "";
+
+      const title = document.createElement("div");
+      title.className = "item-title";
+      title.textContent = item.name || "名前未設定";
+
+      const nameInput = document.createElement("input");
+      nameInput.placeholder = "名前を入力（例：自宅Wi-Fi）";
+      nameInput.value = item.name || "";
+      nameInput.addEventListener("change", () => {
+        history[index].name = nameInput.value;
+        saveAll();
+        title.textContent = nameInput.value || "名前未設定";
+      });
+
+      const memoInput = document.createElement("textarea");
+      memoInput.placeholder = "メモを入力";
+      memoInput.rows = 2;
+      memoInput.value = item.memo || "";
+      memoInput.addEventListener("change", () => {
+        history[index].memo = memoInput.value;
+        saveAll();
+      });
 
       const value = document.createElement("div");
+      value.className = "small";
       value.textContent = item.value;
 
       const copy = document.createElement("button");
       copy.className = "secondary";
-      copy.textContent = "この内容をコピー";
-      copy.onclick = () => {
-        navigator.clipboard.writeText(item.value)
-          .then(() => alert("コピーしました"))
-          .catch(() => alert("コピーできませんでした"));
+      copy.textContent = "内容をコピー";
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(item.value);
+          alert("コピーしました！");
+        } catch (e) {
+          alert("コピーできませんでした。");
+        }
       };
 
-      box.append(date, value, copy);
+      box.append(date, title, nameInput, memoInput, value, copy);
       area.appendChild(box);
     });
   }
 
   async function startScan() {
     if (!window.Html5Qrcode) {
-      showStatus("読み取りライブラリを読み込めません。ページを再読み込みしてください。");
+      showStatus("読み取り機能を読み込めません。");
       return;
     }
 
     try {
-      if (!scanner) {
-        scanner = new Html5Qrcode("reader");
-      }
+      if (!scanner) scanner = new Html5Qrcode("reader");
 
       showStatus("カメラを起動しています...");
       document.getElementById("startBtn").classList.add("hidden");
@@ -166,9 +197,10 @@ HTML
 
       document.getElementById("stopBtn").classList.remove("hidden");
       showStatus("QRコードをカメラに映してください。");
+
     } catch (error) {
       document.getElementById("startBtn").classList.remove("hidden");
-      showStatus("カメラを起動できませんでした。カメラの許可を確認してください。");
+      showStatus("カメラを起動できませんでした。");
     }
   }
 
@@ -177,7 +209,7 @@ HTML
       try {
         await scanner.stop();
         scanner.clear();
-      } catch (error) {}
+      } catch (e) {}
     }
     document.getElementById("startBtn").classList.remove("hidden");
     document.getElementById("stopBtn").classList.add("hidden");
@@ -191,7 +223,7 @@ HTML
     try {
       await navigator.clipboard.writeText(currentResult);
       alert("コピーしました！");
-    } catch (error) {
+    } catch (e) {
       alert("コピーできませんでした。");
     }
   }
@@ -204,7 +236,7 @@ HTML
     if (navigator.share) {
       try {
         await navigator.share({ text: currentResult });
-      } catch (error) {}
+      } catch (e) {}
     } else {
       copyResult();
     }
@@ -217,8 +249,8 @@ HTML
     renderHistory();
   }
 
+  saveAll();
   renderHistory();
 </script>
 </body>
 </html>
-
