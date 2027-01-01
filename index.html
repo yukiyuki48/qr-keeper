@@ -1,3 +1,4 @@
+HTML
 
 <!DOCTYPE html>
 <html lang="ja">
@@ -5,50 +6,219 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QR Keeper</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px;
+      padding: 24px 18px;
       background: #101827;
       color: white;
       font-family: sans-serif;
-      text-align: center;
     }
-    h1 { margin-top: 45px; font-size: 32px; }
-    p { color: #b8c4d6; }
+    h1 { text-align: center; margin: 28px 0 8px; }
+    .sub { text-align: center; color: #b8c4d6; }
     button {
-      display: block;
       width: 100%;
-      padding: 18px;
-      margin-top: 18px;
+      padding: 15px;
+      margin: 8px 0;
       border: 0;
       border-radius: 12px;
       background: #20b98a;
       color: white;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: bold;
     }
-    .sub {
-      background: #29364a;
+    button.secondary { background: #29364a; }
+    button.danger { background: #713b46; }
+    .panel {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #1c293b;
+    }
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
     }
     #result {
-      margin-top: 24px;
+      overflow-wrap: anywhere;
+      color: #80e6c2;
+    }
+    .history-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #39465a;
       overflow-wrap: anywhere;
     }
+    .small {
+      color: #9eacc0;
+      font-size: 12px;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <h1>QR Keeper</h1>
-  <p>あなたのQRコードを、かんたん管理。</p>
+  <p class="sub">あなたのQRコードを、かんたん管理。</p>
 
-  <button onclick="alert('QR読み取り機能は次の段階で追加します')">
-    QRコードを読み取る
-  </button>
+  <section class="panel">
+    <h3>QRコード読み取り</h3>
+    <div id="reader"></div>
+    <button id="startBtn" onclick="startScan()">カメラを起動する</button>
+    <button id="stopBtn" class="secondary hidden" onclick="stopScan()">カメラを停止する</button>
+    <p id="status" class="small">読み取り準備ができています。</p>
+  </section>
 
-  <button class="sub" onclick="alert('履歴機能は次の段階で追加します')">
-    保存した履歴を見る
-  </button>
+  <section class="panel">
+    <h3>読み取り結果</h3>
+    <p id="result">まだ読み取り結果はありません。</p>
+    <button class="secondary" onclick="copyResult()">結果をコピー</button>
+    <button class="secondary" onclick="shareResult()">共有する</button>
+  </section>
 
-  <div id="result"></div>
+  <section class="panel">
+    <h3>保存した履歴</h3>
+    <div id="history"></div>
+    <button class="danger" onclick="clearHistory()">履歴をすべて削除</button>
+  </section>
+
+<script>
+  let scanner = null;
+  let currentResult = "";
+  let history = JSON.parse(localStorage.getItem("qrHistory") || "[]");
+
+  function showStatus(message) {
+    document.getElementById("status").textContent = message;
+  }
+
+  function saveHistory(value) {
+    const item = {
+      value: value,
+      date: new Date().toLocaleString("ja-JP")
+    };
+    history.unshift(item);
+    history = history.slice(0, 100);
+    localStorage.setItem("qrHistory", JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const area = document.getElementById("history");
+    area.replaceChildren();
+
+    if (history.length === 0) {
+      area.textContent = "履歴はまだありません。";
+      return;
+    }
+
+    history.forEach((item) => {
+      const box = document.createElement("div");
+      box.className = "history-item";
+
+      const date = document.createElement("div");
+      date.className = "small";
+      date.textContent = item.date;
+
+      const value = document.createElement("div");
+      value.textContent = item.value;
+
+      const copy = document.createElement("button");
+      copy.className = "secondary";
+      copy.textContent = "この内容をコピー";
+      copy.onclick = () => {
+        navigator.clipboard.writeText(item.value)
+          .then(() => alert("コピーしました"))
+          .catch(() => alert("コピーできませんでした"));
+      };
+
+      box.append(date, value, copy);
+      area.appendChild(box);
+    });
+  }
+
+  async function startScan() {
+    if (!window.Html5Qrcode) {
+      showStatus("読み取りライブラリを読み込めません。ページを再読み込みしてください。");
+      return;
+    }
+
+    try {
+      if (!scanner) {
+        scanner = new Html5Qrcode("reader");
+      }
+
+      showStatus("カメラを起動しています...");
+      document.getElementById("startBtn").classList.add("hidden");
+
+      await scanner.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 240, height: 240 } },
+        async (decodedText) => {
+          currentResult = decodedText;
+          document.getElementById("result").textContent = decodedText;
+          saveHistory(decodedText);
+          showStatus("読み取り成功！履歴に保存しました。");
+          await stopScan();
+        },
+        () => {}
+      );
+
+      document.getElementById("stopBtn").classList.remove("hidden");
+      showStatus("QRコードをカメラに映してください。");
+    } catch (error) {
+      document.getElementById("startBtn").classList.remove("hidden");
+      showStatus("カメラを起動できませんでした。カメラの許可を確認してください。");
+    }
+  }
+
+  async function stopScan() {
+    if (scanner && scanner.isScanning) {
+      try {
+        await scanner.stop();
+        scanner.clear();
+      } catch (error) {}
+    }
+    document.getElementById("startBtn").classList.remove("hidden");
+    document.getElementById("stopBtn").classList.add("hidden");
+  }
+
+  async function copyResult() {
+    if (!currentResult) {
+      alert("先にQRコードを読み取ってください。");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(currentResult);
+      alert("コピーしました！");
+    } catch (error) {
+      alert("コピーできませんでした。");
+    }
+  }
+
+  async function shareResult() {
+    if (!currentResult) {
+      alert("先にQRコードを読み取ってください。");
+      return;
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: currentResult });
+      } catch (error) {}
+    } else {
+      copyResult();
+    }
+  }
+
+  function clearHistory() {
+    if (!confirm("履歴をすべて削除しますか？")) return;
+    history = [];
+    localStorage.removeItem("qrHistory");
+    renderHistory();
+  }
+
+  renderHistory();
+</script>
 </body>
 </html>
+
