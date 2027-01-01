@@ -855,7 +855,7 @@ function renderFolderOptions(){
 }
 
 // ===== フォルダ追加 =====
-$("addFolderBtn").addEventListener("click",function(){
+$("addFolderBtn").onclick=()=>alert("ボタンは反応しています！");
  const input=$("newFolderName");
  const name=input.value.trim();
 
