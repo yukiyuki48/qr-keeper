@@ -237,6 +237,51 @@ HTML
     });
   }
 
+  
+  async function scanImage(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    let imageScanner = null;
+
+    try {
+      if (!window.Html5Qrcode) {
+        throw new Error("ライブラリが読み込まれていません");
+      }
+
+      if (scanner && scanner.isScanning) {
+        await stopScan();
+      }
+
+      showStatus("画像を解析しています...");
+
+      imageScanner = new Html5Qrcode("image-reader");
+
+      const decodedText = await imageScanner.scanFile(file, true);
+
+      currentResult = decodedText;
+      document.getElementById("result").textContent = decodedText;
+
+      saveHistory(decodedText);
+
+      showStatus("画像からの読み取り成功！履歴に保存しました。");
+      alert("QRコードを読み取り、履歴に保存しました！");
+
+    } catch (error) {
+      showStatus("画像からQRコードを読み取れませんでした。");
+      alert("読み取りできませんでした。QRコードが写った画像を選んでください。");
+
+    } finally {
+      if (imageScanner) {
+        try {
+          imageScanner.clear();
+        } catch (e) {}
+      }
+
+      event.target.value = "";
+    }
+  }
+
   async function startScan() {
     if (!window.Html5Qrcode) {
       showStatus("読み取り機能を読み込めません。");
