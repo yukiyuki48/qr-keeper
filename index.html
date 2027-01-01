@@ -57,6 +57,10 @@ input[type="checkbox"]{width:auto;margin-right:7px}
 label{font-size:14px;color:#cbd5e1}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #reader{width:100%;overflow:hidden;border-radius:10px}
+#reader img{
+ display:block;max-width:100%;width:auto;height:auto;
+ max-height:320px;object-fit:contain;margin:0 auto
+}
 #resultBox{
  background:#0b1530;border-radius:10px;padding:12px;
  overflow-wrap:anywhere;min-height:45px
@@ -79,7 +83,6 @@ label{font-size:14px;color:#cbd5e1}
  background:#0b1530;border:1px solid #293b5a;
  border-radius:12px;padding:12px;margin:10px 0
 }
-.history-item.selected{border:2px solid #60a5fa;background:#142746}
 .history-title{font-weight:800;margin-bottom:6px}
 .history-content{
  font-size:13px;color:#cbd5e1;
@@ -100,21 +103,20 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
 .setting-row{display:flex;align-items:center;gap:8px;margin:12px 0}
 .history-qr-wrap{margin-top:10px;text-align:center}
 .bulk-panel{
- background:#10213d;border:1px solid #3b82f6;
- border-radius:12px;padding:12px;margin:12px 0
+ background:#10264a;border:1px solid #3b82f6;
+ border-radius:12px;padding:12px;margin:14px 0
 }
-.bulk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.bulk-top label{display:flex;align-items:center;gap:6px}
-.bulk-top input{margin:0}
-.history-select{
- display:flex;align-items:center;gap:8px;
- margin-bottom:10px;color:#93c5fd;font-size:13px
-}
-.history-select input{width:19px;height:19px;margin:0}
+.bulk-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bulk-row label{display:flex;align-items:center}
+.bulk-count{font-size:13px;color:#bfdbfe;margin:8px 0}
+.history-item.selected{border:2px solid #60a5fa;background:#142b4e}
+.history-select{display:flex;align-items:center;margin-bottom:9px}
+.history-select input{width:20px;height:20px;margin:0 9px 0 0}
 @media(min-width:600px){main{padding:22px}}
 </style>
 </head>
 <body>
+
 <header>
  <div class="brand">
   <div class="brand-icon">▦</div>
@@ -124,6 +126,7 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
   </div>
  </div>
 </header>
+
 <main>
 <section id="readPage" class="page active">
  <div class="panel">
@@ -138,6 +141,7 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
   <input type="file" id="qrImage" accept="image/*">
   <p class="muted">保存済み画像からQRコードを読み取れます。</p>
  </div>
+
  <div class="panel">
   <h2>読み取り結果</h2>
   <div id="resultBox" class="muted">まだ読み取っていません。</div>
@@ -156,6 +160,7 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
   <h3>タイトル</h3>
   <input id="currentTitle" placeholder="タイトルを入力（任意）">
  </div>
+
  <div class="panel">
   <h2>⚙️ 読み取り設定</h2>
   <div class="setting-row">
@@ -202,25 +207,31 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
   </div>
 
   <div class="bulk-panel">
-   <div class="bulk-top">
-    <label><input type="checkbox" id="selectVisible"> 表示中をすべて選択</label>
-    <span id="selectedCount" class="muted">0件選択中</span>
+   <h3 style="margin:0 0 8px">☑️ 履歴の一括管理</h3>
+   <div class="bulk-row">
+    <label><input type="checkbox" id="selectVisible">表示中をすべて選択</label>
    </div>
+   <div class="bulk-count" id="selectedCount">0件選択中</div>
+   <label for="bulkFolder">移動先フォルダ</label>
+   <select id="bulkFolder">
+    <option value="">未分類</option>
+   </select>
    <div class="actions">
-    <button id="deleteSelectedBtn" class="danger" disabled>選択した履歴を削除</button>
-    <button id="clearSelectionBtn" class="secondary small">選択解除</button>
+    <button id="moveSelectedBtn" class="blue" disabled>選択した履歴を移動</button>
+    <button id="clearSelectionBtn" class="secondary">選択解除</button>
    </div>
-   <p class="muted">検索・絞り込み後に表示されている履歴だけを一括選択できます。</p>
   </div>
 
   <div id="historyList"></div>
  </div>
+
  <div class="panel">
   <h2>📁 フォルダ管理</h2>
   <input id="newFolderName" placeholder="新しいフォルダ名">
   <div class="actions"><button id="addFolderBtn">フォルダ追加</button></div>
   <div id="folderList"></div>
  </div>
+
  <div class="panel">
   <h2>💾 バックアップ</h2>
   <p class="muted">履歴とフォルダを保存・復元できます。</p>
@@ -242,12 +253,10 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
   <h3>2. 読み取り結果を使う</h3>
   <p class="muted">コピー・共有ができます。URLは自動で開く設定も利用できます。</p>
   <h3>3. 履歴を管理する</h3>
-  <p class="muted">検索・種類別表示・お気に入り・フォルダ分けができます。</p>
+  <p class="muted">検索・種類別表示・お気に入り・フォルダ分けができます。複数選択して一括移動もできます。</p>
   <h3>4. QR画像を作る</h3>
   <p class="muted">履歴の「QR表示」からQRコードを表示し、PNG画像で保存できます。</p>
-  <h3>5. 一括管理</h3>
-  <p class="muted">履歴を選択してまとめて削除できます。</p>
-  <h3>6. バックアップ</h3>
+  <h3>5. バックアップ</h3>
   <p class="muted">履歴ページからJSON形式で保存・復元できます。</p>
  </div>
 </section>
@@ -260,7 +269,7 @@ hr{border:0;border-top:1px solid #334155;margin:16px 0}
 </nav>
 
 <script>
- // ===== 基本設定 =====
+// ===== 基本設定 =====
 let qrHistory=JSON.parse(localStorage.getItem("qrHistory")||"[]");
 let qrFolders=JSON.parse(localStorage.getItem("qrFolders")||"[]");
 let currentContent="";
@@ -338,6 +347,8 @@ function setCurrent(content){
  currentContent=String(content||"").trim();
  if(!currentContent)return;
  currentType=detectType(currentContent);
+ selectedHistory.clear();
+
  $("resultBox").textContent=currentContent;
  $("resultBox").classList.remove("muted");
  $("callCurrentBtn").style.display=currentType==="TEL"?"inline-block":"none";
@@ -359,7 +370,10 @@ function setCurrent(content){
  }
  saveHistory();
  renderHistory();
- if(currentType==="URL"&&$("autoOpenUrl").checked)openContent(currentContent);
+
+ if(currentType==="URL"&&$("autoOpenUrl").checked){
+  openContent(currentContent);
+ }
 }
 
 function copyText(text){
@@ -444,16 +458,28 @@ async function stopCamera(){
 }
 $("startBtn").addEventListener("click",startCamera);
 $("stopBtn").addEventListener("click",stopCamera);
-
-// ===== 画像から読み取り =====
+ // ===== 画像から読み取り =====
 async function scanImage(file){
  if(!file)return;
+
+ const reader=$("reader");
+ reader.innerHTML="";
+
+ const preview=document.createElement("img");
+ preview.alt="読み取り画像";
+ preview.style.cssText="display:block;max-width:100%;max-height:320px;width:auto;height:auto;object-fit:contain;margin:10px auto";
+ preview.src=URL.createObjectURL(file);
+ reader.appendChild(preview);
+
  try{
   const imageScanner=new Html5Qrcode("reader");
   const result=await imageScanner.scanFile(file,true);
   setCurrent(result);
  }catch(error){
   alert("QRコードを読み取れませんでした。");
+ }finally{
+  URL.revokeObjectURL(preview.src);
+  reader.innerHTML="";
  }
 }
 $("qrImage").addEventListener("change",event=>{
@@ -461,10 +487,14 @@ $("qrImage").addEventListener("change",event=>{
  event.target.value="";
 });
 
-// ===== QRコード作成 =====
+// ===== 読み取り画面のQR作成 =====
 function makeQr(target,content){
  target.innerHTML="";
- new QRCode(target,{text:content,width:200,height:200});
+ new QRCode(target,{
+  text:content,
+  width:200,
+  height:200
+ });
 }
 $("showQrBtn").addEventListener("click",()=>{
  if(!currentContent)return alert("先にQRコードを読み取ってください。");
@@ -474,9 +504,10 @@ $("saveQrBtn").addEventListener("click",()=>{
  saveQrImage($("qrDisplay"),"QR-Keeper.png");
 });
 
+// ===== QR画像保存共通処理 =====
 function saveQrImage(container,filename){
- const canvas=container.querySelector("canvas");
  const img=container.querySelector("img");
+ const canvas=container.querySelector("canvas");
  let url="";
  if(canvas)url=canvas.toDataURL("image/png");
  else if(img)url=img.src;
@@ -514,42 +545,28 @@ function getVisibleHistory(){
  return items;
 }
 
-// ===== 選択状態 =====
+// ===== 一括選択UI =====
 function updateSelectionUI(){
- const count=selectedHistory.size;
- $("selectedCount").textContent=count+"件選択中";
- $("deleteSelectedBtn").disabled=count===0;
-
  const visible=getVisibleHistory();
  const visibleIndexes=visible.map(item=>qrHistory.indexOf(item));
- const selectedVisible=visibleIndexes.filter(i=>selectedHistory.has(i)).length;
+ const selectedVisible=visibleIndexes.filter(i=>selectedHistory.has(i));
 
- $("selectVisible").checked=visibleIndexes.length>0&&selectedVisible===visibleIndexes.length;
- $("selectVisible").indeterminate=selectedVisible>0&&selectedVisible<visibleIndexes.length;
+ $("selectedCount").textContent=selectedHistory.size+"件選択中";
+ $("moveSelectedBtn").disabled=selectedHistory.size===0;
+
+ $("selectVisible").checked=
+  visibleIndexes.length>0&&selectedVisible.length===visibleIndexes.length;
+
+ $("selectVisible").indeterminate=
+  selectedVisible.length>0&&selectedVisible.length<visibleIndexes.length;
 }
 
-// ===== 検索・並び替え =====
-["searchInput","typeFilter","folderFilter","sortSelect"].forEach(id=>{
- $(id).addEventListener("input",()=>{
-  renderHistory();
- });
- $(id).addEventListener("change",renderHistory);
-});
-
-$("showAllBtn").addEventListener("click",()=>{
- showOnlyFavorites=false;
- renderHistory();
-});
-$("showFavoritesBtn").addEventListener("click",()=>{
- showOnlyFavorites=true;
- renderHistory();
-});
-
 $("selectVisible").addEventListener("change",()=>{
- getVisibleHistory().forEach(item=>{
-  const index=qrHistory.indexOf(item);
-  if($("selectVisible").checked)selectedHistory.add(index);
-  else selectedHistory.delete(index);
+ const visible=getVisibleHistory();
+ visible.forEach(item=>{
+  const i=qrHistory.indexOf(item);
+  if($("selectVisible").checked)selectedHistory.add(i);
+  else selectedHistory.delete(i);
  });
  renderHistory();
 });
@@ -559,19 +576,29 @@ $("clearSelectionBtn").addEventListener("click",()=>{
  renderHistory();
 });
 
-$("deleteSelectedBtn").addEventListener("click",()=>{
- const indexes=[...selectedHistory].filter(i=>i>=0&&i<qrHistory.length);
- if(!indexes.length)return alert("履歴が選択されていません。");
- if(!confirm(indexes.length+"件の履歴を削除しますか？"))return;
- if(!confirm("選択した"+indexes.length+"件を完全に削除します。この操作は取り消せません。"))return;
+// ===== 選択した履歴を一括移動 =====
+$("moveSelectedBtn").addEventListener("click",()=>{
+ if(selectedHistory.size===0)return alert("履歴を選択してください。");
 
- indexes.sort((a,b)=>b-a).forEach(i=>qrHistory.splice(i,1));
+ const destination=$("bulkFolder").value;
+ const name=destination||"未分類";
+
+ if(!confirm(selectedHistory.size+"件の履歴を「"+name+"」へ移動しますか？"))return;
+
+ let moved=0;
+ selectedHistory.forEach(i=>{
+  if(qrHistory[i]){
+   qrHistory[i].folder=destination;
+   moved++;
+  }
+ });
+
  selectedHistory.clear();
  saveHistory();
  renderHistory();
- alert("選択した履歴を削除しました。");
+ alert(moved+"件を移動しました。");
 });
- JavaScript
+
 // ===== 履歴表示 =====
 function renderHistory(){
  const list=$("historyList");
@@ -643,27 +670,33 @@ function renderHistory(){
    saveHistory();renderHistory();
   });
  });
+
  list.querySelectorAll("[data-memo]").forEach(input=>{
   input.addEventListener("change",()=>{
    qrHistory[Number(input.dataset.memo)].memo=input.value;
    saveHistory();
   });
  });
+
  list.querySelectorAll("[data-folder]").forEach(select=>{
   select.addEventListener("change",()=>{
    qrHistory[Number(select.dataset.folder)].folder=select.value;
    saveHistory();renderHistory();
   });
  });
+
  list.querySelectorAll("[data-copy]").forEach(btn=>{
   btn.addEventListener("click",()=>copyText(qrHistory[Number(btn.dataset.copy)].content));
  });
+
  list.querySelectorAll("[data-share]").forEach(btn=>{
   btn.addEventListener("click",()=>shareText(qrHistory[Number(btn.dataset.share)].content));
  });
+
  list.querySelectorAll("[data-open]").forEach(btn=>{
   btn.addEventListener("click",()=>openContent(qrHistory[Number(btn.dataset.open)].content));
  });
+
  list.querySelectorAll("[data-fav]").forEach(btn=>{
   btn.addEventListener("click",()=>{
    const item=qrHistory[Number(btn.dataset.fav)];
@@ -672,28 +705,38 @@ function renderHistory(){
    saveHistory();renderHistory();
   });
  });
+
  list.querySelectorAll("[data-delete]").forEach(btn=>{
   btn.addEventListener("click",()=>{
-   if(!confirm("この履歴を削除しますか？"))return;
    const i=Number(btn.dataset.delete);
+   if(!confirm("この履歴を削除しますか？"))return;
    qrHistory.splice(i,1);
-   selectedHistory=new Set([...selectedHistory].filter(n=>n!==i).map(n=>n>i?n-1:n));
+   selectedHistory=new Set(
+    [...selectedHistory]
+     .filter(n=>n!==i)
+     .map(n=>n>i?n-1:n)
+   );
    saveHistory();renderHistory();
   });
  });
+
  list.querySelectorAll("[data-qr]").forEach(btn=>{
   btn.addEventListener("click",()=>{
    const i=Number(btn.dataset.qr);
-   $("historyQr"+i).style.display="block";
-   makeQr($("historyQrCode"+i),qrHistory[i].content);
+   const wrap=$("historyQr"+i);
+   const target=$("historyQrCode"+i);
+   wrap.style.display="block";
+   makeQr(target,qrHistory[i].content);
   });
  });
+
  list.querySelectorAll("[data-saveqr]").forEach(btn=>{
   btn.addEventListener("click",()=>{
    const i=Number(btn.dataset.saveqr);
    saveQrImage($("historyQrCode"+i),"QR-Keeper-"+(i+1)+".png");
   });
  });
+
  list.querySelectorAll("[data-hideqr]").forEach(btn=>{
   btn.addEventListener("click",()=>{
    $("historyQr"+Number(btn.dataset.hideqr)).style.display="none";
@@ -702,16 +745,42 @@ function renderHistory(){
 
  updateSelectionUI();
 }
+ // ===== 検索・並び替え =====
+["searchInput","typeFilter","folderFilter","sortSelect"].forEach(id=>{
+ $(id).addEventListener("input",renderHistory);
+ $(id).addEventListener("change",renderHistory);
+});
+
+$("showAllBtn").addEventListener("click",()=>{
+ showOnlyFavorites=false;
+ renderHistory();
+});
+
+$("showFavoritesBtn").addEventListener("click",()=>{
+ showOnlyFavorites=true;
+ renderHistory();
+});
 
 // ===== フォルダ管理 =====
 function renderFolderOptions(){
  const select=$("folderFilter");
  const current=select.value;
+
  select.innerHTML=
   '<option value="all">すべてのフォルダ</option>'+
   '<option value="uncategorized">未分類</option>'+
   qrFolders.map(f=>`<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+
  if([...select.options].some(o=>o.value===current))select.value=current;
+
+ const bulk=$("bulkFolder");
+ const bulkCurrent=bulk.value;
+
+ bulk.innerHTML=
+  '<option value="">未分類</option>'+
+  qrFolders.map(f=>`<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+
+ if([...bulk.options].some(o=>o.value===bulkCurrent))bulk.value=bulkCurrent;
 
  $("folderList").innerHTML=qrFolders.map((folder,i)=>`
   <div class="history-item">
@@ -729,11 +798,19 @@ function renderFolderOptions(){
    const oldName=qrFolders[i];
    const newName=prompt("新しいフォルダ名",oldName);
    if(!newName||!newName.trim())return;
+
    const name=newName.trim();
    if(qrFolders.includes(name))return alert("同じ名前のフォルダがあります。");
+
    qrFolders[i]=name;
-   qrHistory.forEach(item=>{if(item.folder===oldName)item.folder=name;});
-   saveFolders();saveHistory();renderFolderOptions();renderHistory();
+   qrHistory.forEach(item=>{
+    if(item.folder===oldName)item.folder=name;
+   });
+
+   saveFolders();
+   saveHistory();
+   renderFolderOptions();
+   renderHistory();
   });
  });
 
@@ -741,10 +818,18 @@ function renderFolderOptions(){
   btn.addEventListener("click",()=>{
    const i=Number(btn.dataset.folderDelete);
    const name=qrFolders[i];
+
    if(!confirm("「"+name+"」を削除しますか？履歴は未分類になります。"))return;
+
    qrFolders.splice(i,1);
-   qrHistory.forEach(item=>{if(item.folder===name)item.folder="";});
-   saveFolders();saveHistory();renderFolderOptions();renderHistory();
+   qrHistory.forEach(item=>{
+    if(item.folder===name)item.folder="";
+   });
+
+   saveFolders();
+   saveHistory();
+   renderFolderOptions();
+   renderHistory();
   });
  });
 }
@@ -752,58 +837,88 @@ function renderFolderOptions(){
 $("addFolderBtn").addEventListener("click",()=>{
  const input=$("newFolderName");
  const name=input.value.trim();
- if(!name)return alert("フォルダ名を入力してください。");
+
+ if(!name)return;
  if(qrFolders.includes(name))return alert("同じ名前のフォルダがあります。");
+
  qrFolders.push(name);
  input.value="";
- saveFolders();renderFolderOptions();renderHistory();
+
+ saveFolders();
+ renderFolderOptions();
+ renderHistory();
 });
 
 // ===== バックアップ =====
 $("backupBtn").addEventListener("click",()=>{
  const data={
-  app:"QR Keeper",version:1,
+  app:"QR Keeper",
+  version:1,
   exportedAt:new Date().toISOString(),
-  history:qrHistory,folders:qrFolders
+  history:qrHistory,
+  folders:qrFolders
  };
+
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
  const link=document.createElement("a");
+
  link.href=url;
  link.download="QR-Keeper-backup-"+new Date().toISOString().slice(0,10)+".json";
+
  document.body.appendChild(link);
- link.click();link.remove();
+ link.click();
+ link.remove();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 
-$("restoreBtn").addEventListener("click",()=>$("backupFile").click());
+$("restoreBtn").addEventListener("click",()=>{
+ $("backupFile").click();
+});
 
 $("backupFile").addEventListener("change",async event=>{
  const file=event.target.files[0];
  if(!file)return;
+
  try{
   const data=JSON.parse(await file.text());
   const source=Array.isArray(data)?data:data.history;
+
   if(!Array.isArray(source))throw new Error("履歴データが見つかりません。");
+
   const restored=source.map(normalizeItem).filter(Boolean);
+
   if(!restored.length)throw new Error("復元できる履歴がありません。");
+
   if(!confirm(restored.length+"件の履歴を復元します。現在の履歴に追加しますか？"))return;
 
   const merged=[...restored,...qrHistory];
   const unique=[];
   const seen=new Set();
+
   merged.forEach(item=>{
-   if(!seen.has(item.content)){seen.add(item.content);unique.push(item);}
+   if(!seen.has(item.content)){
+    seen.add(item.content);
+    unique.push(item);
+   }
   });
+
   qrHistory=unique.slice(0,100);
 
   if(Array.isArray(data.folders)){
-   qrFolders=[...new Set([...qrFolders,...data.folders.filter(x=>typeof x==="string")])];
+   qrFolders=[...new Set([
+    ...qrFolders,
+    ...data.folders.filter(x=>typeof x==="string")
+   ])];
    saveFolders();
   }
-  selectedHistory.clear();
-  saveHistory();renderFolderOptions();renderHistory();
+
+  saveHistory();
+  renderFolderOptions();
+  renderHistory();
   alert("復元しました。");
+
  }catch(error){
   alert("復元できませんでした："+error.message);
  }finally{
@@ -813,17 +928,20 @@ $("backupFile").addEventListener("change",async event=>{
 
 // ===== 履歴全消去 =====
 $("clearHistoryBtn").addEventListener("click",()=>{
- if(!qrHistory.length)return alert("削除する履歴がありません。");
  if(!confirm("すべての履歴を削除しますか？"))return;
  if(!confirm("本当に削除します。この操作は取り消せません。"))return;
+
  qrHistory=[];
  selectedHistory.clear();
- saveHistory();renderHistory();
+
+ saveHistory();
+ renderHistory();
 });
 
 // ===== 初期表示 =====
 renderFolderOptions();
 renderHistory();
+
 </script>
 </body>
 </html>
