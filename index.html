@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#172554">
+  <link rel="manifest" href="./manifest.json">
   <title>QR Keeper</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
@@ -155,10 +156,8 @@ function loadHistory() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
-
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-
     return parsed.map(normalizeItem).filter(Boolean).slice(0, MAX_HISTORY);
   } catch (error) {
     console.error(error);
@@ -202,7 +201,6 @@ function addHistory(content) {
     favorite: false,
     createdAt: new Date().toISOString()
   };
-
   qrHistory.unshift(item);
   qrHistory = qrHistory.slice(0, MAX_HISTORY);
   saveHistory();
@@ -212,14 +210,9 @@ function addHistory(content) {
 
 function handleScanSuccess(decodedText) {
   const now = Date.now();
-
-  if (decodedText === lastScannedText && now - lastScannedAt < 2500) {
-    return;
-  }
-
+  if (decodedText === lastScannedText && now - lastScannedAt < 2500) return;
   lastScannedText = decodedText;
   lastScannedAt = now;
-
   addHistory(decodedText);
   document.getElementById("status").textContent = "読み取り成功！履歴に保存しました。";
 }
@@ -232,26 +225,19 @@ function setCameraStatus(running) {
 
 async function startCamera() {
   if (cameraRunning) return;
-
   if (typeof Html5Qrcode === "undefined") {
     alert("QR読み取りライブラリを読み込めませんでした。通信環境を確認してください。");
     return;
   }
-
   try {
-    if (!qrScanner) {
-      qrScanner = new Html5Qrcode("reader");
-    }
-
+    if (!qrScanner) qrScanner = new Html5Qrcode("reader");
     document.getElementById("status").textContent = "カメラを起動しています…";
-
     await qrScanner.start(
       { facingMode: "environment" },
       { fps: 10, qrbox: { width: 240, height: 240 } },
       handleScanSuccess,
       function() {}
     );
-
     setCameraStatus(true);
     document.getElementById("status").textContent = "QRコードをカメラにかざしてください。";
   } catch (error) {
@@ -263,7 +249,6 @@ async function startCamera() {
 
 async function stopCamera() {
   if (!qrScanner || !cameraRunning) return;
-
   try {
     await qrScanner.stop();
     setCameraStatus(false);
@@ -276,14 +261,9 @@ async function stopCamera() {
 
 async function scanImage(file) {
   if (!file) return;
-
   try {
     if (cameraRunning) await stopCamera();
-
-    if (!qrScanner) {
-      qrScanner = new Html5Qrcode("reader");
-    }
-
+    if (!qrScanner) qrScanner = new Html5Qrcode("reader");
     document.getElementById("status").textContent = "画像を読み取っています…";
     const result = await qrScanner.scanFile(file, true);
     handleScanSuccess(result);
@@ -317,9 +297,7 @@ async function shareText(text) {
     try {
       await navigator.share({ text: text });
     } catch (error) {
-      if (error.name !== "AbortError") {
-        await copyText(text);
-      }
+      if (error.name !== "AbortError") await copyText(text);
     }
   } else {
     await copyText(text);
@@ -374,7 +352,6 @@ function findItem(id) {
 document.getElementById("historyList").addEventListener("click", async function(event) {
   const card = event.target.closest(".history-item");
   if (!card) return;
-
   const item = findItem(card.dataset.id);
   if (!item) return;
 
@@ -384,14 +361,8 @@ document.getElementById("historyList").addEventListener("click", async function(
     saveHistory();
     renderHistory();
   }
-
-  if (event.target.classList.contains("copyItemBtn")) {
-    await copyText(item.content);
-  }
-
-  if (event.target.classList.contains("shareItemBtn")) {
-    await shareText(item.content);
-  }
+  if (event.target.classList.contains("copyItemBtn")) await copyText(item.content);
+  if (event.target.classList.contains("shareItemBtn")) await shareText(item.content);
 
   if (event.target.classList.contains("favoriteItemBtn")) {
     item.favorite = !item.favorite;
@@ -412,26 +383,21 @@ document.getElementById("historyList").addEventListener("click", async function(
 
 document.getElementById("startBtn").addEventListener("click", startCamera);
 document.getElementById("stopBtn").addEventListener("click", stopCamera);
-
 document.getElementById("qrImage").addEventListener("change", function(event) {
   scanImage(event.target.files[0]);
 });
-
 document.getElementById("copyCurrentBtn").addEventListener("click", function() {
   if (currentContent) copyText(currentContent);
 });
-
 document.getElementById("shareCurrentBtn").addEventListener("click", function() {
   if (currentContent) shareText(currentContent);
 });
-
 document.getElementById("searchInput").addEventListener("input", renderHistory);
 
 document.getElementById("allBtn").addEventListener("click", function() {
   favoriteOnly = false;
   renderHistory();
 });
-
 document.getElementById("favoriteBtn").addEventListener("click", function() {
   favoriteOnly = true;
   renderHistory();
@@ -444,49 +410,37 @@ document.getElementById("backupBtn").addEventListener("click", function() {
     exportedAt: new Date().toISOString(),
     history: qrHistory
   };
-
   const json = JSON.stringify(backupData, null, 2);
   const blob = new Blob([json], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   const date = new Date().toISOString().slice(0, 10);
-
   link.href = url;
   link.download = "qr-keeper-backup-" + date + ".json";
   document.body.appendChild(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 });
 
 document.getElementById("restoreFile").addEventListener("change", async function(event) {
   const file = event.target.files[0];
   if (!file) return;
-
   try {
     const text = await file.text();
     const data = JSON.parse(text);
     const source = Array.isArray(data) ? data : data.history;
-
-    if (!Array.isArray(source)) {
-      throw new Error("履歴データが見つかりません。");
-    }
+    if (!Array.isArray(source)) throw new Error("履歴データが見つかりません。");
 
     const restored = source.map(normalizeItem).filter(Boolean);
-
-    if (restored.length === 0) {
-      throw new Error("復元できる履歴がありません。");
-    }
+    if (restored.length === 0) throw new Error("復元できる履歴がありません。");
 
     if (!confirm(restored.length + "件の履歴を復元します。現在の履歴に追加しますか？")) {
       event.target.value = "";
       return;
     }
 
-    const existing = new Set(qrHistory.map(function(item) {
-      return item.content;
-    }));
-
+    const existing = new Set(qrHistory.map(function(item) { return item.content; }));
     const additions = restored.filter(function(item) {
       if (existing.has(item.content)) return false;
       existing.add(item.content);
@@ -507,13 +461,26 @@ document.getElementById("restoreFile").addEventListener("change", async function
 
 document.getElementById("clearBtn").addEventListener("click", function() {
   if (!confirm("保存されている履歴をすべて削除します。本当によろしいですか？")) return;
-
   qrHistory = [];
   saveHistory();
   renderHistory();
 });
 
 renderHistory();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function() {
+        console.log("QR Keeper: Service Worker登録完了");
+      })
+      .catch(function(error) {
+        console.error("Service Worker登録エラー:", error);
+      });
+  });
+}
 </script>
 </body>
 </html>
