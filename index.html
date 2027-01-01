@@ -115,6 +115,30 @@ textarea { min-height: 65px; resize: vertical; }
   <button id="clearBtn" class="danger">履歴をすべて削除</button>
 </section>
 
+<section class="panel">
+  <h3>⑤ バックアップ・復元</h3>
+  <p class="small">
+    QR履歴をファイルに保存できます。
+    スマホの機種変更やブラウザのデータ消去に備えて、
+    定期的にバックアップしてください。
+  </p>
+
+  <button id="backupBtn">バックアップを保存</button>
+
+  <hr style="border:0;border-top:1px solid #ddd;margin:15px 0">
+
+  <p><strong>バックアップから復元</strong></p>
+  <p class="small">
+    保存済みのQR Keeperバックアップファイルを選択してください。
+    復元すると現在の履歴は置き換わります。
+  </p>
+
+  <input id="restoreFile" type="file" accept=".json,application/json">
+  <button id="restoreBtn" class="secondary">選択したファイルから復元</button>
+
+  <p class="small" id="backupStatus"></p>
+</section>
+
 </div>
 
 <script>
@@ -127,6 +151,7 @@ let currentFilter = "all";
 function loadHistory() {
   try {
     const data = JSON.parse(localStorage.getItem("qrHistory") || "[]");
+
     return Array.isArray(data) ? data.map(item => {
       if (typeof item === "string") {
         return {
@@ -138,6 +163,7 @@ function loadHistory() {
           date: new Date().toISOString()
         };
       }
+
       return {
         ...item,
         id: item.id || Date.now() + Math.random(),
@@ -148,6 +174,7 @@ function loadHistory() {
         date: item.date || new Date().toISOString()
       };
     }) : [];
+
   } catch (e) {
     return [];
   }
@@ -261,7 +288,6 @@ async function scanImage(event) {
 
     imageScanner = new Html5Qrcode("image-reader");
 
-    // 画像からQRコードを解析する
     const decodedText = await imageScanner.scanFile(file, false);
 
     displayResult(decodedText);
@@ -299,6 +325,7 @@ async function copyResult() {
     alert("コピーする結果がありません。");
     return;
   }
+
   await copyText(currentResult);
 }
 
@@ -382,7 +409,10 @@ function renderHistory() {
 
     const favoriteBtn = document.createElement("button");
     favoriteBtn.className = item.favorite ? "favorite" : "secondary";
-    favoriteBtn.textContent = item.favorite ? "★ お気に入り解除" : "☆ お気に入り";
+    favoriteBtn.textContent = item.favorite
+      ? "★ お気に入り解除"
+      : "☆ お気に入り";
+
     favoriteBtn.addEventListener("click", () => {
       item.favorite = !item.favorite;
       saveAll();
@@ -412,8 +442,132 @@ function renderHistory() {
 
 function clearHistory() {
   if (!confirm("履歴をすべて削除しますか？")) return;
+
   qrHistory = [];
   saveAll();
+}
+
+// バックアップをJSONファイルで保存
+function backupHistory() {
+  try {
+    const backupData = {
+      app: "QR Keeper",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      history: qrHistory
+    };
+
+    const json = JSON.stringify(backupData, null, 2);
+    const blob = new Blob([json], {
+      type: "application/json"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = "QR-Keeper-backup-" + date + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    document.getElementById("backupStatus").textContent =
+      "バックアップを保存しました。件数：" + qrHistory.length + "件";
+
+  } catch (error) {
+    console.error(error);
+    alert("バックアップを作成できませんでした。");
+  }
+}
+
+// JSONファイルから履歴を復元
+async function restoreHistory() {
+  const fileInput = document.getElementById("restoreFile");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    alert("先にバックアップファイルを選択してください。");
+    return;
+  }
+
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+
+    let importedHistory;
+
+    if (Array.isArray(data)) {
+      importedHistory = data;
+    } else if (
+      data &&
+      data.app === "QR Keeper" &&
+      Array.isArray(data.history)
+    ) {
+      importedHistory = data.history;
+    } else {
+      throw new Error("QR Keeperのバックアップ形式ではありません。");
+    }
+
+    const normalized = importedHistory.map(item => {
+      if (typeof item === "string") {
+        return {
+          id: Date.now() + Math.random(),
+          content: item,
+          name: "",
+          memo: "",
+          favorite: false,
+          date: new Date().toISOString()
+        };
+      }
+
+      if (!item || typeof item !== "object") {
+        throw new Error("履歴データの形式が正しくありません。");
+      }
+
+      const content = item.content || item.text;
+
+      if (typeof content !== "string") {
+        throw new Error("QRコードの内容が見つかりません。");
+      }
+
+      return {
+        ...item,
+        id: item.id || Date.now() + Math.random(),
+        content: content,
+        name: item.name || "",
+        memo: item.memo || "",
+        favorite: !!item.favorite,
+        date: item.date || new Date().toISOString()
+      };
+    });
+
+    if (!confirm(
+      normalized.length + "件の履歴を復元します。\n" +
+      "現在の履歴はすべて置き換わります。\n" +
+      "事前にバックアップしましたか？"
+    )) {
+      return;
+    }
+
+    qrHistory = normalized.slice(0, 100);
+    saveAll();
+
+    document.getElementById("backupStatus").textContent =
+      "復元しました。件数：" + qrHistory.length + "件";
+
+    alert("復元が完了しました！");
+
+  } catch (error) {
+    console.error(error);
+    alert("復元できませんでした。\n" + error.message);
+
+  } finally {
+    fileInput.value = "";
+  }
 }
 
 document.getElementById("startBtn").addEventListener("click", startScan);
@@ -425,6 +579,14 @@ document.getElementById("search").addEventListener("input", renderHistory);
 document.getElementById("allBtn").addEventListener("click", () => setFilter("all"));
 document.getElementById("favBtn").addEventListener("click", () => setFilter("favorite"));
 document.getElementById("clearBtn").addEventListener("click", clearHistory);
+document.getElementById("backupBtn").addEventListener("click", backupHistory);
+document.getElementById("restoreBtn").addEventListener("click", restoreHistory);
+
+renderHistory();
+</script>
+</body>
+</html>
+tById("clearBtn").addEventListener("click", clearHistory);
 
 renderHistory();
 </script>
