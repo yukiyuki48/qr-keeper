@@ -855,7 +855,27 @@ function renderFolderOptions(){
 }
 
 // ===== フォルダ追加 =====
-$("addFolderBtn").addEventListener("click",()=>{
+$("addFolderBtn").onclick=function(){
+ const input=$("newFolderName");
+ const name=input.value.trim();
+
+ if(!name){
+  alert("フォルダ名を入力してください。");
+  return;
+ }
+
+ if(name==="未分類"||qrFolders.includes(name)){
+  alert("そのフォルダ名は使用できません。");
+  return;
+ }
+
+ qrFolders.push(name);
+ saveFolders();
+ input.value="";
+ renderFolderOptions();
+ renderHistory();
+ alert("フォルダを追加しました！");
+};
  const input=$("newFolderName");
  const name=input.value.trim();
 
