@@ -45,6 +45,12 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 .filter-title{font-size:13px;font-weight:700;margin:12px 0 4px}
 .field-label{font-size:13px;font-weight:700;color:#475569;display:block;margin-top:8px}
 #historyCount{background:#f1f5f9;padding:10px;border-radius:8px;font-weight:700;margin:12px 0}
+.folder-panel{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin:12px 0}
+.folder-row{display:flex;gap:8px;align-items:center}
+.folder-row input{flex:1;min-width:0}
+.folder-row button{white-space:nowrap}
+.folder-label{display:inline-block;background:#e0e7ff;color:#3730a3;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700;margin:5px 0}
+.folder-select{margin-top:8px!important}
 </style>
 </head>
 <body>
@@ -81,6 +87,20 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
 <section class="panel">
 <h2>履歴管理</h2>
 <input id="searchInput" type="text" placeholder="履歴を検索（タイトル・内容）">
+
+<div class="folder-panel">
+<strong>📁 フォルダ管理</strong>
+<div class="folder-row">
+<input id="newFolderName" type="text" placeholder="新しいフォルダ名">
+<button id="addFolderBtn">追加</button>
+</div>
+<p class="small">仕事・買い物・個人など、自由に作成できます。</p>
+<label class="field-label" for="folderFilter">フォルダで絞り込む</label>
+<select id="folderFilter">
+<option value="all">すべてのフォルダ</option>
+<option value="uncategorized">未分類</option>
+</select>
+</div>
 
 <p class="filter-title">カテゴリで絞り込む</p>
 <select id="typeFilter">
@@ -120,6 +140,7 @@ input[type="text"],select{width:100%;padding:11px;border:1px solid #cbd5e1;borde
  const $=id=>document.getElementById(id);
 
 let qrHistory=[];
+let folders=["未分類"];
 let currentContent="";
 let currentType="";
 let currentItemId=null;
@@ -144,6 +165,7 @@ function normalizeItem(item){
   type:item.type||detectType(item.content),
   title:item.title||item.memo||"",
   favorite:!!item.favorite,
+  folder:item.folder||"未分類",
   createdAt:item.createdAt||item.date||new Date().toISOString()
  };
 }
@@ -153,27 +175,33 @@ try{
  if(Array.isArray(saved))qrHistory=saved.map(normalizeItem).filter(Boolean);
 }catch(e){qrHistory=[];}
 
+try{
+ const savedFolders=JSON.parse(localStorage.getItem("qrFolders")||"[]");
+ if(Array.isArray(savedFolders)){
+  savedFolders.forEach(name=>{
+   if(typeof name==="string"&&name.trim()&&!folders.includes(name.trim()))folders.push(name.trim());
+  });
+ }
+}catch(e){}
+
 function saveHistory(){
  localStorage.setItem("qrHistory",JSON.stringify(qrHistory));
 }
 
+function saveFolders(){
+ localStorage.setItem("qrFolders",JSON.stringify(folders));
+}
+
 function typeName(type){
  return {
-  url:"🌐 URL",
-  phone:"📞 電話（TEL）",
-  email:"✉️ メール",
-  wifi:"📶 Wi-Fi",
-  text:"📝 テキスト"
+  url:"🌐 URL",phone:"📞 電話（TEL）",
+  email:"✉️ メール",wifi:"📶 Wi-Fi",text:"📝 テキスト"
  }[type]||"📝 テキスト";
 }
 
 function typeClass(type){
  return "type-"+({
-  url:"url",
-  phone:"phone",
-  email:"email",
-  wifi:"wifi",
-  text:"text"
+  url:"url",phone:"phone",email:"email",wifi:"wifi",text:"text"
  }[type]||"text");
 }
 
@@ -181,6 +209,63 @@ function setTypeLabel(element,type){
  element.className="type-label "+typeClass(type);
  element.textContent=typeName(type);
 }
+
+function renderFolderOptions(){
+ const filter=$("folderFilter");
+ const previous=filter.value;
+ filter.innerHTML="";
+ const all=document.createElement("option");
+ all.value="all";
+ all.textContent="すべてのフォルダ";
+ filter.appendChild(all);
+
+ folders.forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;
+  option.textContent="📁 "+name;
+  filter.appendChild(option);
+ });
+
+ filter.value=folders.includes(previous)||previous==="all"?previous:"all";
+}
+
+function folderSelect(item){
+ const select=document.createElement("select");
+ select.className="folder-select";
+ select.setAttribute("aria-label","保存フォルダ");
+ folders.forEach(name=>{
+  const option=document.createElement("option");
+  option.value=name;
+  option.textContent="📁 "+name;
+  select.appendChild(option);
+ });
+ if(!folders.includes(item.folder))item.folder="未分類";
+ select.value=item.folder;
+ select.addEventListener("change",()=>{
+  item.folder=select.value;
+  saveHistory();
+  renderHistory();
+ });
+ return select;
+}
+
+function addFolder(){
+ const input=$("newFolderName");
+ const name=input.value.trim();
+ if(!name){alert("フォルダ名を入力してください。");return;}
+ if(folders.includes(name)){alert("同じ名前のフォルダがあります。");return;}
+ folders.push(name);
+ saveFolders();
+ input.value="";
+ renderFolderOptions();
+ renderHistory();
+ alert("フォルダを追加しました。");
+}
+
+$("addFolderBtn").addEventListener("click",addFolder);
+$("newFolderName").addEventListener("keydown",e=>{
+ if(e.key==="Enter")addFolder();
+});
 
 function setCurrent(content){
  currentContent=content;
@@ -201,8 +286,8 @@ function setCurrent(content){
  $("openCurrentBtn").disabled=currentType!=="url";
 
  addHistory(content);
- $("status").textContent="読み取りました。タイトルを入力できます。";
  renderHistory();
+ $("status").textContent="読み取りました。タイトルを入力できます。";
 }
 
 function addHistory(content){
@@ -214,6 +299,7 @@ function addHistory(content){
    type:detectType(content),
    title:"",
    favorite:false,
+   folder:"未分類",
    createdAt:new Date().toISOString()
   };
   qrHistory.unshift(item);
@@ -234,9 +320,7 @@ $("currentTitle").addEventListener("input",function(){
 
 function copyText(value){
  if(navigator.clipboard&&window.isSecureContext){
-  navigator.clipboard.writeText(value)
-   .then(()=>alert("コピーしました。"))
-   .catch(()=>fallbackCopy(value));
+  navigator.clipboard.writeText(value).then(()=>alert("コピーしました。")).catch(()=>fallbackCopy(value));
  }else fallbackCopy(value);
 }
 
@@ -245,10 +329,8 @@ function fallbackCopy(value){
  area.value=value;
  document.body.appendChild(area);
  area.select();
- try{
-  document.execCommand("copy");
-  alert("コピーしました。");
- }catch(e){alert("コピーできませんでした。");}
+ try{document.execCommand("copy");alert("コピーしました。");}
+ catch(e){alert("コピーできませんでした。");}
  area.remove();
 }
 
@@ -278,17 +360,13 @@ $("openCurrentBtn").addEventListener("click",()=>{
 function sortItems(items){
  const mode=$("sortOrder").value;
  const result=[...items];
-
  if(mode==="titleAsc"){
   result.sort((a,b)=>(a.title||"").localeCompare(b.title||"","ja",{numeric:true,sensitivity:"base"}));
  }else if(mode==="titleDesc"){
   result.sort((a,b)=>(b.title||"").localeCompare(a.title||"","ja",{numeric:true,sensitivity:"base"}));
  }else if(mode==="category"){
   const order={url:0,phone:1,email:2,wifi:3,text:4};
-  result.sort((a,b)=>
-   (order[a.type]??99)-(order[b.type]??99)||
-   (a.title||"").localeCompare(b.title||"","ja",{numeric:true})
-  );
+  result.sort((a,b)=>(order[a.type]??99)-(order[b.type]??99)||(a.title||"").localeCompare(b.title||"","ja",{numeric:true}));
  }else{
   result.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
  }
@@ -298,20 +376,20 @@ function sortItems(items){
 function renderHistory(){
  const list=$("historyList");
  list.innerHTML="";
-
  const search=$("searchInput").value.toLowerCase();
  const filter=$("typeFilter").value;
+ const folderFilter=$("folderFilter").value;
 
  let items=qrHistory.filter(item=>{
   const title=(item.title||"").toLowerCase();
   const content=(item.content||"").toLowerCase();
   return (title.includes(search)||content.includes(search))&&
    (filter==="all"||item.type===filter)&&
+   (folderFilter==="all"||item.folder===folderFilter)&&
    (!showFavoritesOnly||item.favorite);
  });
 
  items=sortItems(items);
-
  const favoriteCount=qrHistory.filter(item=>item.favorite).length;
 
  $("historyCount").textContent=
@@ -366,11 +444,8 @@ function renderHistory(){
   addButton("共有",()=>shareText(item.content),"secondary");
 
   if(["url","phone","email"].includes(item.type)){
-   addButton(
-    item.type==="url"?"URLを開く":item.type==="phone"?"電話":"メール",
-    ()=>openContent(item.content,item.type),
-    "open-url"
-   );
+   addButton(item.type==="url"?"URLを開く":item.type==="phone"?"電話":"メール",
+    ()=>openContent(item.content,item.type),"open-url");
   }
 
   addButton(item.favorite?"★ お気に入り解除":"☆ お気に入り",()=>{
@@ -390,10 +465,13 @@ function renderHistory(){
    }
   },"danger");
 
+  const folder=folderSelect(item);
+
   card.appendChild(title);
   card.appendChild(type);
   card.appendChild(content);
   card.appendChild(date);
+  card.appendChild(folder);
   card.appendChild(actions);
   list.appendChild(card);
  });
@@ -423,21 +501,11 @@ function showQR(item){
  close.className="secondary";
  close.onclick=()=>area.remove();
  area.appendChild(close);
-
  $("historyList").prepend(area);
 
  function createQR(){
-  if(typeof QRCode==="undefined"){
-   alert("QRコード機能を読み込めませんでした。");
-   return;
-  }
-  new QRCode(qr,{
-   text:item.content,
-   width:220,
-   height:220,
-   correctLevel:QRCode.CorrectLevel.M
-  });
-
+  if(typeof QRCode==="undefined"){alert("QRコード機能を読み込めませんでした。");return;}
+  new QRCode(qr,{text:item.content,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
   setTimeout(()=>{
    const image=qr.querySelector("img");
    const canvas=qr.querySelector("canvas");
@@ -467,11 +535,13 @@ function showQR(item){
 
 $("searchInput").addEventListener("input",renderHistory);
 $("typeFilter").addEventListener("change",renderHistory);
+$("folderFilter").addEventListener("change",renderHistory);
 $("sortOrder").addEventListener("change",renderHistory);
 
 $("allBtn").addEventListener("click",()=>{
  showFavoritesOnly=false;
  $("typeFilter").value="all";
+ $("folderFilter").value="all";
  $("searchInput").value="";
  $("sortOrder").value="newest";
  $("favoriteBtn").textContent="★ お気に入りのみ";
@@ -497,8 +567,9 @@ function backupHistory(){
  try{
   const data={
    app:"QR Keeper",
-   version:2,
+   version:3,
    exportedAt:new Date().toISOString(),
+   folders,
    history:qrHistory
   };
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -511,9 +582,7 @@ function backupHistory(){
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
- }catch(e){
-  alert("バックアップを作成できませんでした。\n"+e.message);
- }
+ }catch(e){alert("バックアップを作成できませんでした。\n"+e.message);}
 }
 
 $("backupBtn").addEventListener("click",backupHistory);
@@ -521,34 +590,38 @@ $("backupBtn").addEventListener("click",backupHistory);
 $("restoreFile").addEventListener("change",async function(){
  const file=this.files[0];
  if(!file)return;
-
  try{
   const data=JSON.parse(await file.text());
   const source=Array.isArray(data)?data:data.history;
   if(!Array.isArray(source))throw new Error("履歴データが見つかりません。");
-
   const restored=source.map(normalizeItem).filter(Boolean);
   if(restored.length===0)throw new Error("復元できる履歴がありません。");
 
   if(!confirm(restored.length+"件の履歴を復元します。現在の履歴に追加しますか？"))return;
+
+  if(Array.isArray(data.folders)){
+   data.folders.forEach(name=>{
+    if(typeof name==="string"&&name.trim()&&!folders.includes(name.trim()))folders.push(name.trim());
+   });
+  }
 
   restored.forEach(item=>{
    const existing=qrHistory.find(x=>x.content===item.content);
    if(existing){
     if(item.title)existing.title=item.title;
     existing.favorite=existing.favorite||item.favorite;
+    if(item.folder!=="未分類")existing.folder=item.folder;
    }else qrHistory.push(item);
   });
 
   qrHistory=qrHistory.slice(0,100);
   saveHistory();
+  saveFolders();
+  renderFolderOptions();
   renderHistory();
   alert("バックアップを復元しました。");
- }catch(e){
-  alert("復元できませんでした。\n"+e.message);
- }finally{
-  this.value="";
- }
+ }catch(e){alert("復元できませんでした。\n"+e.message);}
+ finally{this.value="";}
 });
 
 async function startCamera(){
@@ -558,10 +631,7 @@ async function startCamera(){
   await scanner.start(
    {facingMode:"environment"},
    {fps:10,qrbox:{width:250,height:250}},
-   decodedText=>{
-    setCurrent(decodedText);
-    stopCamera();
-   },
+   decodedText=>{setCurrent(decodedText);stopCamera();},
    ()=>{}
   );
   cameraRunning=true;
@@ -575,10 +645,7 @@ async function startCamera(){
 
 async function stopCamera(){
  if(!scanner||!cameraRunning)return;
- try{
-  await scanner.stop();
-  await scanner.clear();
- }catch(e){}
+ try{await scanner.stop();await scanner.clear();}catch(e){}
  cameraRunning=false;
  $("startBtn").disabled=false;
  $("stopBtn").disabled=true;
@@ -594,13 +661,11 @@ $("qrImage").addEventListener("change",async function(event){
   const imageScanner=new Html5Qrcode("reader");
   const result=await imageScanner.scanFile(file,true);
   setCurrent(result);
- }catch(e){
-  alert("QRコードを読み取れませんでした。");
- }finally{
-  this.value="";
- }
+ }catch(e){alert("QRコードを読み取れませんでした。");}
+ finally{this.value="";}
 });
 
+renderFolderOptions();
 renderHistory();
 
 if("serviceWorker" in navigator){
