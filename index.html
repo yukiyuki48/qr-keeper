@@ -8,6 +8,7 @@
 <link rel="manifest" href="./manifest.json">
 <title>QR Keeper</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#f1f5f9;color:#172033}
@@ -36,11 +37,16 @@ input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd
 .open-url{background:#15803d}
 .call-action{background:#0f766e}
 .email-action{background:#7c3aed}
+.qr-action{background:#0369a1}
 .empty{color:#64748b;text-align:center;padding:18px 0}
 .small{font-size:12px;color:#64748b}
 .file-input{display:none}
 .type-label{display:inline-block;background:#dbeafe;color:#1e40af;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;margin:8px 0}
 .filter-title{font-size:13px;font-weight:700;margin:12px 0 4px}
+#qrDisplayPanel{display:none;text-align:center}
+#qrDisplay{display:flex;justify-content:center;align-items:center;padding:16px;background:white;min-height:280px}
+#qrDisplay img,#qrDisplay canvas{max-width:100%;height:auto}
+#qrDisplayText{overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;background:#f1f5f9;padding:10px;border-radius:8px;font-size:12px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -71,6 +77,17 @@ input[type="text"],textarea,select{width:100%;padding:11px;border:1px solid #cbd
 <button id="openCurrentBtn" class="open-url" disabled>URLを開く</button>
 <button id="callCurrentBtn" class="call-action" disabled>電話をかける</button>
 <button id="emailCurrentBtn" class="email-action" disabled>メールを作成</button>
+<button id="showCurrentQrBtn" class="qr-action" disabled>QRコード表示</button>
+</div>
+</section>
+
+<section class="panel" id="qrDisplayPanel">
+<h2 id="qrDisplayTitle">QRコード表示</h2>
+<div id="qrDisplay"></div>
+<p class="small">別のスマホのカメラで読み取ってください。</p>
+<div id="qrDisplayText"></div>
+<div class="actions" style="margin-top:12px">
+<button id="closeQrBtn" class="secondary">閉じる</button>
 </div>
 </section>
 
@@ -235,6 +252,40 @@ function openEmail(content){
  window.location.href=url;
 }
 
+function showQrCode(content,title){
+ if(typeof QRCode==="undefined"){
+  alert("QRコード生成ライブラリを読み込めませんでした。通信環境を確認してください。");
+  return;
+ }
+ const panel=document.getElementById("qrDisplayPanel");
+ const display=document.getElementById("qrDisplay");
+
+ display.innerHTML="";
+ document.getElementById("qrDisplayTitle").textContent=title||"QRコード表示";
+ document.getElementById("qrDisplayText").textContent=content;
+ panel.style.display="block";
+
+ try{
+  new QRCode(display,{
+   text:content,
+   width:260,
+   height:260,
+   colorDark:"#172033",
+   colorLight:"#ffffff",
+   correctLevel:QRCode.CorrectLevel.M
+  });
+  panel.scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(error){
+  console.error(error);
+  display.textContent="QRコードを生成できませんでした。内容が長すぎる可能性があります。";
+ }
+}
+
+function closeQrCode(){
+ document.getElementById("qrDisplayPanel").style.display="none";
+ document.getElementById("qrDisplay").innerHTML="";
+}
+
 function showResult(content){
  currentContent=content;
  const type=detectQrType(content);
@@ -246,6 +297,7 @@ function showResult(content){
  document.getElementById("openCurrentBtn").disabled=!getWebUrl(content);
  document.getElementById("callCurrentBtn").disabled=!getPhoneUrl(content);
  document.getElementById("emailCurrentBtn").disabled=!getMailtoUrl(content);
+ document.getElementById("showCurrentQrBtn").disabled=false;
 }
 
 function addHistory(content){
@@ -399,6 +451,7 @@ function renderHistory(){
      <button class="saveItemBtn secondary">保存</button>
      <button class="copyItemBtn secondary">コピー</button>
      <button class="shareItemBtn secondary">共有</button>
+     <button class="showQrItemBtn qr-action">QR表示</button>
      ${openButton}
      ${callButton}
      ${emailButton}
@@ -430,6 +483,10 @@ document.getElementById("historyList").addEventListener("click",async function(e
  }
  if(event.target.classList.contains("copyItemBtn"))await copyText(item.content);
  if(event.target.classList.contains("shareItemBtn"))await shareText(item.content);
+ if(event.target.classList.contains("showQrItemBtn")){
+  const title=item.name||"履歴のQRコード";
+  showQrCode(item.content,title);
+ }
  if(event.target.classList.contains("openItemBtn"))openWebUrl(item.content);
  if(event.target.classList.contains("callItemBtn"))openPhone(item.content);
  if(event.target.classList.contains("emailItemBtn"))openEmail(item.content);
@@ -469,6 +526,11 @@ document.getElementById("callCurrentBtn").addEventListener("click",function(){
 document.getElementById("emailCurrentBtn").addEventListener("click",function(){
  if(currentContent)openEmail(currentContent);
 });
+document.getElementById("showCurrentQrBtn").addEventListener("click",function(){
+ if(currentContent)showQrCode(currentContent,"読み取り結果のQRコード");
+});
+document.getElementById("closeQrBtn").addEventListener("click",closeQrCode);
+
 document.getElementById("searchInput").addEventListener("input",renderHistory);
 document.getElementById("typeFilter").addEventListener("change",renderHistory);
 
@@ -545,12 +607,4 @@ renderHistory();
 
 <script>
 if("serviceWorker" in navigator){
- window.addEventListener("load",function(){
-  navigator.serviceWorker.register("./sw.js")
-   .then(function(){console.log("QR Keeper: Service Worker登録完了");})
-   .catch(function(error){console.error("Service Worker登録エラー:",error);});
- });
-}
-</script>
-</body>
-</html>
+ window.addEv
