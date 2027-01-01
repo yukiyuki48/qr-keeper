@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Keeper</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #101827;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+    }
+    h1 { margin-top: 45px; font-size: 32px; }
+    p { color: #b8c4d6; }
+    button {
+      display: block;
+      width: 100%;
+      padding: 18px;
+      margin-top: 18px;
+      border: 0;
+      border-radius: 12px;
+      background: #20b98a;
+      color: white;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .sub {
+      background: #29364a;
+    }
+    #result {
+      margin-top: 24px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <h1>QR Keeper</h1>
+  <p>あなたのQRコードを、かんたん管理。</p>
+
+  <button onclick="alert('QR読み取り機能は次の段階で追加します')">
+    QRコードを読み取る
+  </button>
+
+  <button class="sub" onclick="alert('履歴機能は次の段階で追加します')">
+    保存した履歴を見る
+  </button>
+
+  <div id="result"></div>
+</body>
+</html>
