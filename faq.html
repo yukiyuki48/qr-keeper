@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07152e">
+
+<title>よくある質問・使い方 | QR KEEPER</title>
+<meta name="description" content="QR KEEPERのよくある質問。スクリーンショットや写真からのQRコード読み取り、QRコード作成、履歴保存、フォルダ管理、バックアップ方法を解説します。">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://yukiyuki48.github.io/qr-keeper/faq.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="よくある質問 | QR KEEPER">
+<meta property="og:description" content="QRコードの読み取り・作成・保存・バックアップについての疑問を解決します。">
+<meta property="og:url" content="https://yukiyuki48.github.io/qr-keeper/faq.html">
+<meta property="og:site_name" content="QR KEEPER">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://yukiyuki48.github.io/qr-keeper/ogp.png">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:0 16px 40px;
+ background:#07152e;
+ color:#e8f3ff;
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ line-height:1.8;
+}
+header{
+ max-width:850px;
+ margin:0 auto;
+ padding:25px 0 20px;
+ border-bottom:1px solid #244565;
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:2px;
+ color:#fff;
+}
+.logo span{color:#20c5ff}
+.tagline{
+ color:#80a6c7;
+ font-size:10px;
+ letter-spacing:2px;
+}
+.container{
+ max-width:850px;
+ margin:30px auto;
+}
+.hero{
+ padding:25px 22px;
+ background:linear-gradient(135deg,#102d50,#0a1d35);
+ border:1px solid #285078;
+ border-radius:18px;
+ margin-bottom:25px;
+}
+.kicker{
+ color:#20c5ff;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:2px;
+}
+h1{
+ font-size:25px;
+ line-height:1.5;
+ margin:8px 0;
+}
+.hero p{
+ color:#b5cde3;
+ font-size:13px;
+ margin:8px 0 0;
+}
+.category{
+ color:#20c5ff;
+ font-size:15px;
+ font-weight:bold;
+ margin:28px 0 12px;
+ padding-left:11px;
+ border-left:3px solid #20c5ff;
+}
+.faq-item{
+ background:#0c2039;
+ border:1px solid #294b6d;
+ border-radius:12px;
+ margin-bottom:10px;
+ overflow:hidden;
+}
+summary{
+ list-style:none;
+ cursor:pointer;
+ padding:15px 17px;
+ font-size:14px;
+ font-weight:bold;
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+summary::-webkit-details-marker{display:none}
+summary:after{
+ content:"+";
+ color:#20c5ff;
+ font-size:22px;
+ margin-left:auto;
+}
+details[open] summary:after{content:"−"}
+.q{
+ color:#20c5ff;
+ font-weight:900;
+ font-size:17px;
+ flex-shrink:0;
+}
+.answer{
+ padding:0 18px 17px 45px;
+ color:#b9cde0;
+ font-size:13px;
+}
+.answer strong{color:#fff}
+.answer a{color:#35caff}
+.notice{
+ padding:14px;
+ margin:20px 0;
+ border:1px solid #28628b;
+ border-radius:12px;
+ background:#0b2945;
+ color:#c8e5fa;
+ font-size:12px;
+}
+.links{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+ margin-top:25px;
+}
+.links a{
+ display:block;
+ text-align:center;
+ padding:13px 8px;
+ background:#102d4b;
+ border:1px solid #315b80;
+ border-radius:10px;
+ color:#d8edff;
+ text-decoration:none;
+ font-size:13px;
+}
+.links a:hover{background:#17436b}
+.back{
+ display:block;
+ margin:28px 0;
+ padding:14px;
+ text-align:center;
+ background:#087fc2;
+ border-radius:12px;
+ color:white;
+ font-weight:bold;
+ text-decoration:none;
+}
+footer{
+ max-width:850px;
+ margin:40px auto 0;
+ padding-top:20px;
+ border-top:1px solid #244565;
+ color:#7898b7;
+ font-size:11px;
+ text-align:center;
+}
+footer a{color:#8ccdf5}
+@media(max-width:500px){
+ h1{font-size:21px}
+ .hero{padding:20px 16px}
+ .links{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">QR <span>KEEPER</span></div>
+ <div class="tagline">FUTURE SCAN · QR CODE MANAGER</div>
+</header>
+
+<main class="container">
+
+ <section class="hero">
+  <div class="kicker">HELP CENTER / FAQ</div>
+  <h1>よくある質問・使い方</h1>
+  <p>
+   QR KEEPERの使い方や機能について、
+   よくある質問をまとめました。
+   QRコードの読み取りから作成・保存・整理まで、
+   困ったときにご確認ください。
+  </p>
+ </section>
+
+ <h2 class="category">QRコードの読み取り</h2>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>スクリーンショットや過去の写真から読み取れますか？</summary>
+  <div class="answer">
+   はい。読み取り画面にある画像読み込み機能を使えば、
+   スマートフォンに保存されているスクリーンショットや写真から
+   QRコードを読み取れます。
+   <br>QRコード全体がはっきり写っている画像を選択してください。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>カメラでQRコードを読み取るには？</summary>
+  <div class="answer">
+   読み取り画面を開き、カメラ起動ボタンを押してください。
+   初回はブラウザからカメラの使用許可を求められる場合があります。
+   許可してからQRコードをカメラに映してください。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>カメラが起動しません。</summary>
+  <div class="answer">
+   ブラウザのカメラ使用許可が有効になっているか確認してください。
+   また、カメラを使用するほかのアプリを終了し、
+   ページを再読み込みしてからお試しください。
+   <br>カメラ機能はHTTPSに対応したブラウザでの利用が必要です。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>QRコードを読み取れません。</summary>
+  <div class="answer">
+   QRコードがぼやけていないか、欠けていないか確認してください。
+   画面の明るさやカメラとの距離を調整することでも
+   読み取りやすくなる場合があります。
+   別の画像から読み取る方法もお試しください。
+  </div>
+ </details>
+
+ <h2 class="category">QRコードの作成</h2>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>QRコードは無料で作成できますか？</summary>
+  <div class="answer">
+   はい。作成画面に文字やURLを入力し、
+   QRコード作成ボタンを押すことで作成できます。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>作成したQRコードを保存できますか？</summary>
+  <div class="answer">
+   はい。QRコード作成後に表示される保存ボタンから、
+   PNG画像として端末に保存できます。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>作成したQRコードを共有できますか？</summary>
+  <div class="answer">
+   共有ボタンから画像の共有を試すことができます。
+   お使いの端末やブラウザがファイル共有に対応していない場合は、
+   画像を保存してから共有してください。
+  </div>
+ </details>
+
+ <h2 class="category">履歴・お気に入り・フォルダ</h2>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>読み取ったQRコードの履歴は保存されますか？</summary>
+  <div class="answer">
+   はい。読み取り結果は履歴として保存されます。
+   履歴画面から内容の確認、検索、並び替えなどができます。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>お気に入り登録はできますか？</summary>
+  <div class="answer">
+   はい。履歴にある星マークを使ってお気に入り登録できます。
+   お気に入りだけを表示する機能も利用できます。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>フォルダで履歴を整理できますか？</summary>
+  <div class="answer">
+   はい。フォルダを作成し、履歴を分類できます。
+   フォルダ名の変更や削除にも対応しています。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>履歴を削除できますか？</summary>
+  <div class="answer">
+   はい。履歴ごとの削除や、履歴をすべて削除する機能があります。
+   全削除は元に戻せないため、必要な履歴は事前にバックアップしてください。
+  </div>
+ </details>
+
+ <h2 class="category">バックアップ・データ保存</h2>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>履歴データはどこに保存されますか？</summary>
+  <div class="answer">
+   通常の履歴データは、利用している端末のブラウザ内に保存されます。
+   ブラウザのデータ削除や端末の変更などによって、
+   保存内容が失われる場合があります。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>バックアップはできますか？</summary>
+  <div class="answer">
+   はい。バックアップ画面からJSONファイルとして
+   履歴やフォルダ情報を保存できます。
+   また、アプリ内には自動バックアップ機能もあります。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>別のスマートフォンに履歴を移せますか？</summary>
+  <div class="answer">
+   バックアップ画面で保存したJSONファイルを新しい端末に移し、
+   その端末のQR KEEPERでファイルから復元してください。
+   復元すると現在の履歴は置き換わります。
+  </div>
+ </details>
+
+ <div class="notice">
+  <strong>ご利用上の注意</strong><br>
+  QRコードにはURLや個人情報などが含まれている場合があります。
+  読み取った内容を確認し、安全性が分からないURLは
+  安易に開かないようにしてください。
+  大切な履歴は定期的にバックアップすることをおすすめします。
+ </div>
+
+ <h2 class="category">その他</h2>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>アプリのインストールは必要ですか？</summary>
+  <div class="answer">
+   QR KEEPERはWebブラウザから利用できるアプリです。
+   通常の利用にアプリストアからのインストールは必要ありません。
+  </div>
+ </details>
+
+ <details class="faq-item">
+  <summary><span class="q">Q</span>問い合わせはできますか？</summary>
+  <div class="answer">
+   はい。お問い合わせページからサポート窓口をご確認ください。
+   不具合については、利用端末やブラウザ、発生した状況を
+   具体的にお知らせいただくと確認しやすくなります。
+  </div>
+ </details>
+
+ <div class="links">
+  <a href="./">アプリを開く</a>
+  <a href="./about.html">QR KEEPERについて</a>
+  <a href="./manual.html">使い方ガイド</a>
+  <a href="./contact.html">お問い合わせ</a>
+  <a href="./privacy.html">プライバシーポリシー</a>
+  <a href="./terms.html">利用規約</a>
+ </div>
+
+ <a class="back" href="./">QR KEEPERに戻る</a>
+
+</main>
+
+<footer>
+ <p>QR KEEPER · FUTURE SCAN</p>
+ <p>© 2027 QR KEEPER</p>
+</footer>
+
+</body>
+</html>
