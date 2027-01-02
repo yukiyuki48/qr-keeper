@@ -477,7 +477,8 @@ textarea{resize:vertical}
  color:#8b6100;
  border:1px solid #e8bd26;
 }
- /* フォルダ管理 */
+
+/* フォルダ管理 */
 .folder-add-row{
  display:flex;
  gap:8px;
@@ -616,7 +617,54 @@ textarea{resize:vertical}
 }
 .manual-tip strong{color:var(--cyan)}
 
-/* ナビゲーション */
+/* サポート・各種情報リンク */
+.support-panel{
+ margin-top:14px;
+ padding:15px;
+ border:1px solid #2873a4;
+ border-radius:14px;
+ background:linear-gradient(145deg,#102b49,#091a2e);
+ box-shadow:0 6px 20px #0003;
+}
+.support-panel h3{
+ color:var(--cyan);
+ font-size:14px;
+ margin:0 0 6px;
+}
+.support-description{
+ color:#9eb9d2;
+ font-size:11px;
+ margin:0 0 12px;
+}
+.support-links{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+}
+.support-link{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-width:0;
+ padding:12px 10px;
+ border:1px solid #2c6792;
+ border-radius:9px;
+ background:linear-gradient(135deg,#173b5e,#102944);
+ color:#eaf8ff;
+ text-decoration:none;
+ font-size:11px;
+ font-weight:800;
+}
+.support-link:active{
+ transform:scale(.98);
+ background:#1b4b73;
+}
+.support-link span:last-child{
+ color:var(--cyan);
+ font-size:15px;
+}
+ /* ナビゲーション */
 .bottom-nav{
  position:fixed;
  z-index:20;
@@ -745,6 +793,9 @@ textarea{resize:vertical}
 @media(min-width:600px){
  .page{padding:20px}
  .result-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .support-links{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -979,6 +1030,26 @@ textarea{resize:vertical}
  <div class="manual-tip">
   <strong>TIP / おすすめ</strong><br>
   大切な履歴は定期的にバックアップしておくと安心です。お気に入り機能やフォルダを活用すると、履歴をすばやく見つけられます。
+ </div>
+
+ <!-- 追加：サポート・各種情報 -->
+ <div class="support-panel">
+  <h3>QR KEEPER サポート・各種情報</h3>
+  <p class="support-description">お問い合わせや、アプリの利用に関する情報はこちらから確認できます。</p>
+  <div class="support-links">
+   <a class="support-link" href="./contact.html">
+    <span>✉ お問い合わせ</span><span>›</span>
+   </a>
+   <a class="support-link" href="./privacy.html">
+    <span>🔒 プライバシー</span><span>›</span>
+   </a>
+   <a class="support-link" href="./terms.html">
+    <span>📄 利用規約</span><span>›</span>
+   </a>
+   <a class="support-link" href="./about.html">
+    <span>ⓘ アプリについて</span><span>›</span>
+   </a>
+  </div>
  </div>
 </section>
 </main>
