@@ -4,3 +4,5 @@ https://yukiyuki48.github.io/qr-keeper/about.html
 https://yukiyuki48.github.io/qr-keeper/privacy.html
 https://yukiyuki48.github.io/qr-keeper/terms.html
 https://yukiyuki48.github.io/qr-keeper/contact.html
+https://yukiyuki48.github.io/qr-keeper/faq.html
+
