@@ -1,0 +1,5 @@
+
+User-agent: *
+Allow: /
+
+Sitemap: https://yukiyuki48.github.io/qr-keeper/sitemap.xml
