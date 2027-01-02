@@ -1,82 +1,192 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07152e">
-<title>プライバシーポリシー | QR KEEPER</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:24px 16px;background:#07152e;color:#eaf3ff;font-family:system-ui,sans-serif;line-height:1.8}
-main{max-width:760px;margin:auto}
-header{padding:25px 0;border-bottom:1px solid #315174}
-h1{font-size:25px;color:#7fc5ff}
-h2{font-size:17px;color:#8ecbff;margin-top:30px}
-p,li{font-size:14px;color:#d2e0f0}
-a{color:#80caff}
-.back{display:inline-block;margin-top:25px;padding:10px 16px;border:1px solid #47749e;border-radius:8px;text-decoration:none}
-small{color:#9db4cb}
-</style>
-  <meta name="description" content="QR KEEPERのプライバシーポリシーです。アプリの利用に伴う情報の取り扱いや、利用者のプライバシー保護について説明します。">
 
+<title>プライバシーポリシー | QR KEEPER</title>
+
+<meta name="description" content="QR KEEPERのプライバシーポリシーです。QRコードの読み取り履歴や作成データの保存方法、カメラ・画像の利用、外部サービスとの通信、個人情報の取り扱いについて説明します。">
+
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://yukiyuki48.github.io/qr-keeper/privacy.html">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="プライバシーポリシー | QR KEEPER">
-<meta property="og:description" content="QR KEEPERにおける情報の取り扱いとプライバシー保護について説明します。">
+<meta property="og:description" content="QR KEEPERにおけるQRコードの保存情報や個人情報、カメラ・画像の利用について説明します。">
 <meta property="og:url" content="https://yukiyuki48.github.io/qr-keeper/privacy.html">
 <meta property="og:site_name" content="QR KEEPER">
 <meta property="og:locale" content="ja_JP">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:24px 16px;
+  background:#07152e;
+  color:#eaf3ff;
+  font-family:system-ui,sans-serif;
+  line-height:1.8;
+}
+main{max-width:760px;margin:auto}
+header{
+  padding:25px 0;
+  border-bottom:1px solid #315174;
+}
+h1{font-size:25px;color:#7fc5ff}
+h2{
+  font-size:17px;
+  color:#8ecbff;
+  margin-top:30px;
+}
+p,li{font-size:14px;color:#d2e0f0}
+a{color:#80caff}
+.back{
+  display:inline-block;
+  margin-top:25px;
+  padding:10px 16px;
+  border:1px solid #47749e;
+  border-radius:8px;
+  text-decoration:none;
+}
+small{color:#9db4cb}
+</style>
 </head>
+
 <body>
 <main>
+
 <header>
 <p>QR KEEPER / POLICY</p>
 <h1>プライバシーポリシー</h1>
-<small>最終更新日：2027年1月2日</small>
+<small>最終更新日：2027年1月3日</small>
 </header>
 
-<p>QR KEEPER（以下「本アプリ」）は、利用者のプライバシーを尊重し、利用者に関する情報を以下の方針に基づいて取り扱います。</p>
+<p>
+QR KEEPER（以下「本アプリ」）は、QRコードの読み取り・作成・履歴管理などの機能を提供するWebアプリです。
+利用者のプライバシーを尊重し、利用に伴う情報を以下の方針に基づいて取り扱います。
+</p>
 
 <h2>1. 端末内に保存される情報</h2>
-<p>本アプリでは、QRコードの読み取り履歴、作成したQRコードの内容、タイトル、メモ、お気に入り、フォルダ設定などを、利用者の端末内のブラウザ保存領域（localStorage等）に保存します。</p>
-<p>これらの情報は、通常のアプリ利用において、運営者のサーバーへ送信・保存する仕組みではありません。</p>
-<p>ブラウザのデータ削除、端末の変更、アプリの利用環境によって、保存情報が失われる場合があります。必要に応じてバックアップ機能をご利用ください。</p>
 
-<h2>2. カメラ・画像の利用</h2>
-<p>本アプリはQRコードの読み取りを目的として、利用者の許可を得て端末のカメラを使用します。</p>
-<p>また、利用者が選択した画像ファイルを読み取り処理に使用する場合があります。</p>
-<p>カメラや画像へのアクセスは、QRコード読み取り機能の提供に必要な範囲で使用します。</p>
+<p>
+本アプリでは、QRコードの読み取り履歴、作成したQRコードの内容、タイトル、メモ、お気に入り、フォルダ設定などの情報を、利用者の端末内にあるブラウザの保存領域（localStorage等）に保存します。
+</p>
 
-<h2>3. 外部ライブラリ・通信</h2>
-<p>本アプリでは、QRコードの読み取り・作成等のために外部ライブラリを利用しています。</p>
-<p>外部ライブラリの読み込み時には、配信元サービスとの通信が発生する場合があります。また、本アプリを公開するGitHub Pages等のサービスにおいて、アクセスに関する情報が取り扱われる場合があります。</p>
-<p>外部サービスにおける情報の取り扱いについては、それぞれの提供元のポリシーをご確認ください。</p>
+<p>
+これらの情報は、通常のアプリ利用において、運営者のサーバーへ送信・保存する仕組みではありません。
+</p>
+
+<p>
+ただし、ブラウザのデータ削除、端末の変更、ブラウザの設定変更、利用環境の変更などによって、保存したQRコードの履歴や設定が失われる場合があります。
+大切な情報については、必要に応じてバックアップ機能をご利用ください。
+</p>
+
+<h2>2. カメラ・画像の利用について</h2>
+
+<p>
+本アプリでは、QRコード読み取り機能を提供するため、利用者の許可を得て端末のカメラを使用します。
+</p>
+
+<p>
+また、利用者が選択した画像ファイルに含まれるQRコードを読み取る機能があります。
+</p>
+
+<p>
+カメラや画像は、QRコードの読み取り処理に必要な範囲で使用します。
+カメラの利用には、ブラウザや端末側でのアクセス許可が必要となる場合があります。
+</p>
+
+<h2>3. 外部ライブラリ・外部サービスとの通信</h2>
+
+<p>
+本アプリでは、QRコードの読み取りや作成などの機能を提供するため、外部ライブラリを利用しています。
+</p>
+
+<p>
+外部ライブラリの読み込み時には、配信元サービスとの通信が発生する場合があります。
+また、本アプリを公開しているGitHub Pages等のサービスにおいて、アクセスに関する情報が取り扱われる場合があります。
+</p>
+
+<p>
+外部サービスにおける情報の取り扱いについては、それぞれの提供元が定めるプライバシーポリシーをご確認ください。
+</p>
 
 <h2>4. 広告について</h2>
-<p>広告サービスを導入した場合、第三者広告配信事業者がCookie等を使用し、利用者の閲覧情報等に基づいて広告を配信する場合があります。</p>
-<p>広告サービスを導入した際には、利用するサービスや情報の取り扱いについて、本ポリシーを更新します。</p>
+
+<p>
+広告サービスを導入した場合、第三者広告配信事業者がCookie等を使用し、利用者の閲覧情報などに基づいて広告を配信する場合があります。
+</p>
+
+<p>
+広告サービスを導入した際には、利用するサービスや情報の取り扱いについて、本ポリシーを更新します。
+</p>
 
 <h2>5. アクセス解析について</h2>
-<p>アクセス解析サービスを導入する場合には、利用するサービスや取得する情報について、本ポリシーに追記します。</p>
 
-<h2>6. 個人情報について</h2>
-<p>本アプリは、通常の利用において氏名、住所、電話番号等の個人情報を入力することを求めません。</p>
-<p>お問い合わせ等を通じて利用者から情報を受け取った場合は、対応に必要な範囲で取り扱います。</p>
+<p>
+アクセス解析サービスを導入する場合には、利用するサービスや取得する情報について、本ポリシーに追記します。
+</p>
 
-<h2>7. 免責事項</h2>
-<p>本アプリの利用により発生したデータの消失、端末の不具合、その他の損害について、運営者は法令上認められる範囲で責任を負わないものとします。</p>
-<p>QRコードに含まれるURLや情報の安全性については、利用者ご自身で確認してください。</p>
+<h2>6. 個人情報の取り扱い</h2>
 
-<h2>8. ポリシーの変更</h2>
-<p>本ポリシーは、必要に応じて変更することがあります。変更後の内容は、本ページに掲載した時点から適用します。</p>
+<p>
+本アプリは、通常の利用において氏名、住所、電話番号などの個人情報を入力することを求めません。
+</p>
 
-<h2>9. お問い合わせ</h2>
-<p>本ポリシーに関するお問い合わせは、以下のページからお願いいたします。</p>
-<p><a href="./contact.html">お問い合わせページ</a></p>
+<p>
+ただし、QRコードに含まれる情報は、その内容によって個人情報を含む場合があります。
+利用者ご自身の判断で、個人情報や第三者に知られたくない情報をQRコードに入力・保存してください。
+</p>
+
+<p>
+お問い合わせ等を通じて利用者から情報を受け取った場合は、お問い合わせへの対応に必要な範囲で取り扱います。
+</p>
+
+<h2>7. QRコードの利用に関する注意事項</h2>
+
+<p>
+QRコードには、WebサイトのURL、連絡先、文字情報などが含まれている場合があります。
+読み取ったQRコードに記載されたURLや情報の安全性については、利用者ご自身で確認してください。
+</p>
+
+<p>
+不審なWebサイトへのアクセスや、内容が分からない情報の利用には十分ご注意ください。
+</p>
+
+<h2>8. 免責事項</h2>
+
+<p>
+本アプリの利用により発生したデータの消失、端末の不具合、その他の損害について、運営者は法令上認められる範囲で責任を負わないものとします。
+</p>
+
+<p>
+本アプリの機能や内容は、必要に応じて変更または停止する場合があります。
+</p>
+
+<h2>9. プライバシーポリシーの変更</h2>
+
+<p>
+本ポリシーは、法令の改正や本アプリの機能・仕様の変更などに応じて、必要に応じて変更することがあります。
+</p>
+
+<p>
+変更後のプライバシーポリシーは、本ページに掲載した時点から適用します。
+</p>
+
+<h2>10. お問い合わせ</h2>
+
+<p>
+本ポリシーや個人情報の取り扱いに関するお問い合わせは、以下のページからお願いいたします。
+</p>
+
+<p>
+<a href="./contact.html">QR KEEPER お問い合わせページ</a>
+</p>
 
 <a class="back" href="./index.html">← QR KEEPERに戻る</a>
+
 </main>
 </body>
 </html>
