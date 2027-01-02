@@ -10,14 +10,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
- --bg:#06101f;--panel:#10213a;--panel2:#142b49;
- --line:#285078;--text:#f0f9ff;--muted:#9ab4ce;
+ --bg:#06101f;--panel:#10213a;--line:#285078;
+ --text:#f0f9ff;--muted:#9ab4ce;
  --blue:#168bff;--cyan:#00d9ff;--green:#00d6a0;
  --red:#ff496c;--gold:#ffd54a;
 }
 *{box-sizing:border-box}
 body{
- margin:0;padding:0 0 92px;
+ margin:0;padding:0 0 90px;
  background:radial-gradient(ellipse at 50% -15%,rgba(0,145,255,.23),transparent 55%),var(--bg);
  color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -51,8 +51,8 @@ button,input,select,textarea{font:inherit}
 button{
  border:1px solid #368dcc;border-radius:11px;padding:10px 14px;min-height:42px;
  background:linear-gradient(135deg,#174d82,#12365f);
- color:#f0f9ff;cursor:pointer;font-weight:750;box-shadow:0 3px 10px rgba(0,0,0,.18);
- transition:.15s;
+ color:#f0f9ff;cursor:pointer;font-weight:750;
+ box-shadow:0 3px 10px rgba(0,0,0,.18);transition:.15s;
 }
 button:active{transform:scale(.97)}
 button:hover{filter:brightness(1.18);border-color:var(--cyan)}
@@ -101,28 +101,65 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  width:100%;margin-top:9px;min-height:36px;padding:7px;
  background:linear-gradient(120deg,#24516d,#18364f);font-size:12px;
 }
-#reader{width:100%;max-width:420px;margin:14px auto 4px;overflow:hidden;border-radius:12px;background:#020817;border:1px solid #24496b}
+#reader{
+ width:100%;max-width:420px;margin:14px auto 4px;overflow:hidden;
+ border-radius:12px;background:#020817;border:1px solid #24496b;
+}
 #reader video{border-radius:12px}
 #reader img{max-width:100%}
 .camera-status{text-align:center;color:#9dc5e5;font-size:11px;min-height:20px;margin-top:5px}
-.image-scan-area{margin-top:18px;padding:14px;border:1px solid #2879a9;border-radius:13px;background:linear-gradient(145deg,#071f36,#0c243a)}
+.image-scan-area{
+ margin-top:18px;padding:14px;border:1px solid #2879a9;border-radius:13px;
+ background:linear-gradient(145deg,#071f36,#0c243a);
+}
 .image-scan-title{font-size:15px;font-weight:900;color:#bdefff;margin-bottom:5px}
 .image-scan-description{font-size:11px;color:#a9c4dc;margin:0 0 12px}
-#qrImage{display:block;width:100%;padding:11px;border:1px dashed #42bde8;border-radius:10px;background:#08182c;color:#e2e8f0;font-size:12px}
-#qrImage::file-selector-button{border:0;border-radius:8px;padding:10px 12px;margin-right:9px;background:#087fff;color:white;font-weight:800}
-.result-box{display:none;overflow-wrap:anywhere;white-space:pre-wrap;background:#08182c;border:1px solid #315477;border-radius:10px;padding:14px;margin-top:12px;line-height:1.6}
+#qrImage{
+ display:block;width:100%;padding:11px;border:1px dashed #42bde8;
+ border-radius:10px;background:#08182c;color:#e2e8f0;font-size:12px;
+}
+#qrImage::file-selector-button{
+ border:0;border-radius:8px;padding:10px 12px;margin-right:9px;
+ background:#087fff;color:white;font-weight:800;
+}
+.result-box{
+ display:none;overflow-wrap:anywhere;white-space:pre-wrap;
+ background:#08182c;border:1px solid #315477;border-radius:10px;
+ padding:14px;margin-top:12px;line-height:1.6;
+}
 .result-title{font-weight:800;font-size:16px;margin-bottom:8px;color:#8deaff}
-#qrDisplay{display:flex;justify-content:center;margin-top:12px}
+#qrDisplay{
+ display:flex;justify-content:center;align-items:center;
+ margin:18px auto 8px;padding:15px;min-height:0;
+}
+#qrDisplay:empty{display:none}
 #qrDisplay img,#qrDisplay canvas{max-width:100%;height:auto}
+.qr-create-panel{
+ border:1px solid #168bff;
+ background:linear-gradient(145deg,#10366a,#10213a);
+}
+.qr-create-lead{font-size:12px;color:#b8d9f5;margin-top:-5px}
+.qr-create-btn{width:100%;min-height:54px;font-size:16px}
+.qr-preview{
+ margin-top:15px;padding:12px;border:1px solid #2879a9;
+ border-radius:14px;background:#08182c;text-align:center;
+}
+.qr-preview-title{font-size:12px;color:#8deaff;font-weight:800}
 .bottom-nav{
  position:fixed;bottom:0;left:0;right:0;z-index:50;
- display:grid;grid-template-columns:repeat(3,1fr);
+ display:grid;grid-template-columns:repeat(4,1fr);
  background:rgba(5,17,34,.97);border-top:1px solid #17639b;
- padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ padding:8px 5px calc(8px + env(safe-area-inset-bottom));
  box-shadow:0 -5px 20px rgba(0,0,0,.3);backdrop-filter:blur(12px);
 }
-.bottom-nav button{background:transparent;border:1px solid transparent;color:#83a3c1;font-size:12px;padding:9px 4px;min-height:48px;box-shadow:none}
-.bottom-nav button.active{color:white;background:linear-gradient(135deg,rgba(0,126,255,.3),rgba(0,217,255,.1));border-color:#258bd0;font-weight:900;text-shadow:0 0 8px var(--blue)}
+.bottom-nav button{
+ background:transparent;border:1px solid transparent;color:#83a3c1;
+ font-size:11px;padding:9px 2px;min-height:48px;box-shadow:none;
+}
+.bottom-nav button.active{
+ color:white;background:linear-gradient(135deg,rgba(0,126,255,.3),rgba(0,217,255,.1));
+ border-color:#258bd0;font-weight:900;text-shadow:0 0 8px var(--blue);
+}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .count-box{text-align:center;background:#08182c;border:1px solid #284968;border-radius:11px;padding:11px 5px}
 .count-box strong{display:block;font-size:20px;color:#65d9ff}
@@ -138,7 +175,10 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 .setting-row label{margin:0}
 .bulk-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .bulk-tools select{grid-column:1/-1}
-.history-card{background:linear-gradient(145deg,#142b48,#10223a);border:1px solid #315477;border-radius:15px;padding:14px;margin-bottom:14px}
+.history-card{
+ background:linear-gradient(145deg,#142b48,#10223a);border:1px solid #315477;
+ border-radius:15px;padding:14px;margin-bottom:14px;
+}
 .history-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .history-check{display:flex;align-items:center;gap:7px;margin:0;font-size:12px}
 .history-check input{width:17px;height:17px;margin:0}
@@ -149,10 +189,18 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 .type-text{background:#fef3c7;color:#92400e}
 .type-wifi{background:#cffafe;color:#155e75}
 .type-other{background:#e2e8f0;color:#334155}
-.favorite-btn{background:transparent!important;border:0!important;box-shadow:none!important;color:#91a9c5!important;font-size:28px!important;padding:2px 5px!important;min-width:38px;min-height:38px}
+.favorite-btn{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#91a9c5!important;font-size:28px!important;padding:2px 5px!important;
+ min-width:38px;min-height:38px;
+}
 .favorite-btn.is-favorite{color:var(--gold)!important}
 .history-title-input{margin-bottom:10px;font-weight:700}
-.history-content{overflow-wrap:anywhere;white-space:pre-wrap;color:#cbdced;background:#08182c;border:1px solid #203d5c;border-radius:9px;padding:11px;font-size:13px;line-height:1.55}
+.history-content{
+ overflow-wrap:anywhere;white-space:pre-wrap;color:#cbdced;
+ background:#08182c;border:1px solid #203d5c;border-radius:9px;
+ padding:11px;font-size:13px;line-height:1.55;
+}
 .history-date{font-size:11px;color:#91a9c5;margin-top:9px}
 .history-folder{margin-top:10px}
 .history-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
@@ -166,17 +214,17 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 .backup-actions button{width:100%}
 .manual-section{margin-bottom:20px}
 .manual-section p{color:#cbdced;font-size:13px}
-.manual-reopen-btn{
- width:100%;min-height:48px;margin-top:8px;
- background:linear-gradient(120deg,#087fff,#0750c5);
- border:1px solid #67dfff;
- box-shadow:0 0 14px rgba(0,145,255,.2);
- font-weight:900;letter-spacing:.5px;
+.modal-overlay{
+ display:none;position:fixed;inset:0;z-index:100;
+ background:rgba(0,5,15,.82);backdrop-filter:blur(7px);
+ align-items:center;justify-content:center;padding:20px;
 }
-.manual-reopen-btn:active{transform:scale(.98);filter:brightness(1.15)}
-.modal-overlay{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,5,15,.82);backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:20px}
 .modal-overlay.show{display:flex}
-.welcome-modal{width:100%;max-width:430px;padding:22px;border:1px solid #39cfff;border-radius:20px;background:linear-gradient(145deg,#123c68,#0b1d35);box-shadow:0 0 35px rgba(0,160,255,.25)}
+.welcome-modal{
+ width:100%;max-width:430px;padding:22px;border:1px solid #39cfff;
+ border-radius:20px;background:linear-gradient(145deg,#123c68,#0b1d35);
+ box-shadow:0 0 35px rgba(0,160,255,.25);
+}
 .welcome-modal h2{color:#8deaff;font-size:21px;margin:0 0 10px}
 .welcome-modal p{font-size:13px;color:#d4eaff;line-height:1.8}
 .welcome-modal ul{padding-left:20px;color:#cde8ff;font-size:13px;line-height:1.9}
@@ -187,6 +235,7 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  .page{padding:11px}.panel{padding:12px}.history-card{padding:11px}
  .history-actions{gap:8px}.history-actions button{flex:1 1 calc(50% - 8px)}
  .auto-open-panel{padding:9px 10px}
+ .bottom-nav button{font-size:10px}
 }
 </style>
 </head>
@@ -196,6 +245,7 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  <p>◆ FUTURE SCAN SYSTEM ◆</p>
 </header>
 
+<!-- 読み取り -->
 <main id="readPage" class="page active">
  <section class="auto-open-panel">
   <div class="auto-open-heading">⚡ URL自動表示</div>
@@ -231,17 +281,31 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
    <button id="mailCurrentBtn">メール</button>
   </div>
  </section>
- <section class="panel">
-  <h2>QRコードを作成</h2>
-  <input id="makeQrText" placeholder="文字・URLなどを入力">
+</main>
+
+<!-- QRコード作成 -->
+<main id="createPage" class="page">
+ <section class="panel qr-create-panel">
+  <h2>▣ QRコード作成</h2>
+  <p class="qr-create-lead">文字やURLを入力して、オリジナルQRコードを作成できます。</p>
+  <label for="makeQrText">作成する内容</label>
+  <textarea id="makeQrText" rows="4" placeholder="URL・電話番号・文字などを入力"></textarea>
   <div class="actions">
-   <button id="showQrBtn" class="primary">QRコード作成</button>
-   <button id="saveQrBtn">画像を保存</button>
+   <button id="showQrBtn" class="primary qr-create-btn">QRコードを作成</button>
   </div>
+ </section>
+ <section class="panel">
+  <h2>作成したQRコード</h2>
   <div id="qrDisplay"></div>
+  <div id="qrCreateActions" class="actions" style="display:none">
+   <button id="saveQrBtn" class="primary">画像を保存</button>
+   <button id="shareQrBtn">内容を共有</button>
+  </div>
+  <p id="qrCreateStatus" class="small-note">ここに作成したQRコードが表示されます。</p>
  </section>
 </main>
 
+<!-- 履歴 -->
 <main id="historyPage" class="page">
  <section class="panel">
   <h2>履歴管理</h2>
@@ -308,19 +372,18 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  </section>
 </main>
 
+<!-- 取扱説明 -->
 <main id="manualPage" class="page">
  <section class="panel">
   <h2>QR Keeper 取扱説明</h2>
   <div class="manual-section"><h3>1. QRコード読み取り</h3><p>カメラで読み取るか、保存済みのQRコード画像を選択してください。</p></div>
-  <div class="manual-section"><h3>2. 読み取り結果</h3><p>読み取った内容はコピー・共有できます。URLの場合はURLを開くボタンからアクセスできます。</p></div>
-  <div class="manual-section"><h3>3. 履歴</h3><p>読み取った内容は履歴に保存されます。タイトル変更、検索、種類別表示、お気に入り登録ができます。</p></div>
-  <div class="manual-section"><h3>4. フォルダ</h3><p>フォルダを追加して履歴を整理できます。履歴ごとのフォルダ変更や一括移動もできます。</p></div>
-  <div class="manual-section"><h3>5. バックアップ</h3><p>履歴やフォルダは自動で保存されます。必要に応じてバックアップ保存も利用してください。</p></div>
-
-  <div class="manual-section">
-   <h3>6. 初回案内の確認</h3>
-   <p>初回起動時に表示される案内画面を、いつでも再確認できます。</p>
-   <button id="reopenWelcomeBtn" class="primary manual-reopen-btn">初回案内をもう一度表示</button>
+  <div class="manual-section"><h3>2. QRコード作成</h3><p>作成タブでURLや文字を入力し、QRコードを生成できます。画像保存も可能です。</p></div>
+  <div class="manual-section"><h3>3. 読み取り結果</h3><p>読み取った内容はコピー・共有できます。URLの場合はURLを開くボタンからアクセスできます。</p></div>
+  <div class="manual-section"><h3>4. 履歴</h3><p>読み取った内容は履歴に保存されます。タイトル変更、検索、種類別表示、お気に入り登録ができます。</p></div>
+  <div class="manual-section"><h3>5. フォルダ</h3><p>フォルダを追加して履歴を整理できます。履歴ごとのフォルダ変更や一括移動もできます。</p></div>
+  <div class="manual-section"><h3>6. バックアップ</h3><p>履歴やフォルダは自動で保存されます。必要に応じてバックアップ保存も利用してください。</p></div>
+  <div class="actions">
+   <button id="reopenWelcomeBtn">初回案内をもう一度表示</button>
   </div>
   <p class="small-note">QR Keeper · Future Scan System</p>
  </section>
@@ -328,18 +391,19 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 
 <nav class="bottom-nav">
  <button id="navRead" class="active" data-page="readPage">⌗ 読み取り</button>
+ <button id="navCreate" data-page="createPage">▦ QR作成</button>
  <button id="navHistory" data-page="historyPage">▤ 履歴</button>
- <button id="navManual" data-page="manualPage">⚙ 取扱説明</button>
+ <button id="navManual" data-page="manualPage">⚙ 説明</button>
 </nav>
 
 <div class="modal-overlay" id="welcomeModal">
  <section class="welcome-modal">
   <h2>🚀 QR KEEPERへようこそ</h2>
-  <p>QRコードを読み取り、履歴に保存して、いつでも使えるアプリです。</p>
+  <p>QRコードを読み取り、作成し、履歴に保存していつでも使えるアプリです。</p>
   <ul>
    <li>カメラ・画像からQRコードを読み取り</li>
-   <li>履歴の検索・お気に入り・フォルダ整理</li>
    <li>QRコードの作成・共有・保存</li>
+   <li>履歴の検索・お気に入り・フォルダ整理</li>
    <li>履歴は自動保存・自動バックアップ</li>
   </ul>
   <div class="welcome-check">
@@ -350,8 +414,9 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  </section>
 </div>
 <input id="backupFile" type="file" accept=".json,application/json" hidden>
+
 <script>
-"use strict";
+ "use strict";
 
 function $(id){return document.getElementById(id)}
 function escapeHtml(value){
@@ -399,6 +464,7 @@ function normalizeItem(raw){
   folder:raw.folder==="未分類"?"":String(raw.folder||"")
  };
 }
+
 let qrHistory=loadJSON("qrHistory",[]);
 let qrFolders=loadJSON("qrFolders",[]);
 if(!Array.isArray(qrHistory))qrHistory=[];
@@ -455,14 +521,18 @@ let scanner=null,cameraRunning=false,cameraStarting=false;
 let cameraStopRequested=false,cameraPromise=null,imageScanning=false;
 let showFavorites=false,cameraStartTimer=null;
 let lastScanText="",lastScanTime=0;
+let generatedQrText="";
 
 function showPage(pageId){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===pageId));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===pageId));
  if(pageId==="historyPage"){
   stopCamera();renderFolderOptions();renderHistory();
- }else if(pageId==="manualPage")stopCamera();
- else if(pageId==="readPage")scheduleCameraStart();
+ }else if(pageId==="manualPage"||pageId==="createPage"){
+  stopCamera();
+ }else if(pageId==="readPage"){
+  scheduleCameraStart();
+ }
 }
 document.querySelectorAll(".bottom-nav button").forEach(btn=>{
  btn.addEventListener("click",()=>showPage(btn.dataset.page));
@@ -527,9 +597,12 @@ $("mailCurrentBtn").addEventListener("click",()=>{
  if(currentContent)location.href="mailto:"+currentContent.replace(/^mailto:/i,"");
 });
 
-function cameraStatus(message){if($("cameraStatus"))$("cameraStatus").textContent=message}
-function resetCameraButton(){$("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る'}
-
+function cameraStatus(message){
+ if($("cameraStatus"))$("cameraStatus").textContent=message;
+}
+function resetCameraButton(){
+ $("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る';
+}
 async function startCamera(showError=true){
  if(cameraRunning||cameraStarting||imageScanning)return;
  if(!$("readPage").classList.contains("active"))return;
@@ -614,12 +687,27 @@ $("qrImage").addEventListener("change",async e=>{
  }
 });
 
-$("showQrBtn").addEventListener("click",()=>{
+// QRコード作成
+function createQr(){
  const text=$("makeQrText").value.trim();
  if(!text){alert("文字またはURLを入力してください。");return}
  if(!window.QRCode){alert("QRコード作成ライブラリを読み込めません。");return}
  $("qrDisplay").innerHTML="";
- new QRCode($("qrDisplay"),{text,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+ try{
+  new QRCode($("qrDisplay"),{
+   text,width:260,height:260,
+   correctLevel:QRCode.CorrectLevel.M
+  });
+  generatedQrText=text;
+  $("qrCreateActions").style.display="flex";
+  $("qrCreateStatus").textContent="QRコードを作成しました。画像を保存できます。";
+ }catch(e){
+  console.error(e);alert("QRコードを作成できませんでした。");
+ }
+}
+$("showQrBtn").addEventListener("click",createQr);
+$("makeQrText").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();createQr()}
 });
 function saveQrImage(target,filename){
  const canvas=target.querySelector("canvas"),img=target.querySelector("img");
@@ -628,8 +716,17 @@ function saveQrImage(target,filename){
  if(!url){alert("QR画像がありません。");return}
  const a=document.createElement("a");a.href=url;a.download=filename;a.click();
 }
-$("saveQrBtn").addEventListener("click",()=>saveQrImage($("qrDisplay"),"QR-Keeper.png"));
+$("saveQrBtn").addEventListener("click",()=>{
+ if(!$("qrDisplay").querySelector("canvas")&&!$("qrDisplay").querySelector("img")){
+  alert("先にQRコードを作成してください。");return;
+ }
+ saveQrImage($("qrDisplay"),"QR-Keeper.png");
+});
+$("shareQrBtn").addEventListener("click",()=>{
+ if(generatedQrText)shareText(generatedQrText);
+});
 
+// 履歴表示
 function renderHistory(){
  const list=$("historyList");if(!list)return;
  const keyword=$("searchInput").value.trim().toLowerCase();
@@ -690,11 +787,11 @@ function renderHistory(){
    </div>`;
   list.appendChild(card);
  });
-
  list.querySelectorAll("[data-title]").forEach(el=>el.addEventListener("change",()=>{
   const i=Number(el.dataset.title);if(!qrHistory[i])return;
   const old=qrHistory[i].title;qrHistory[i].title=el.value.trim();
-  if(!saveHistory())qrHistory[i].title=old;renderHistory();
+  if(!saveHistory())qrHistory[i].title=old;
+  renderHistory();
  }));
  list.querySelectorAll("[data-select]").forEach(el=>el.addEventListener("change",()=>{
   const i=Number(el.dataset.select);
@@ -704,7 +801,8 @@ function renderHistory(){
  list.querySelectorAll("[data-folder]").forEach(el=>el.addEventListener("change",()=>{
   const i=Number(el.dataset.folder);if(!qrHistory[i])return;
   const old=qrHistory[i].folder;qrHistory[i].folder=el.value;
-  if(!saveHistory())qrHistory[i].folder=old;renderHistory();
+  if(!saveHistory())qrHistory[i].folder=old;
+  renderHistory();
  }));
  list.querySelectorAll("[data-copy]").forEach(el=>el.addEventListener("click",()=>{
   const item=qrHistory[Number(el.dataset.copy)];if(item)copyText(item.content);
@@ -733,7 +831,8 @@ function renderHistory(){
  list.querySelectorAll("[data-favorite]").forEach(el=>el.addEventListener("click",()=>{
   const i=Number(el.dataset.favorite),item=qrHistory[i];if(!item)return;
   const old=item.favorite;item.favorite=!old;
-  if(!saveHistory())item.favorite=old;renderHistory();
+  if(!saveHistory())item.favorite=old;
+  renderHistory();
  }));
  list.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",()=>{
   const i=Number(el.dataset.delete);
@@ -792,7 +891,7 @@ $("moveSelectedBtn").addEventListener("click",()=>{
  alert("選択した履歴を移動しました。");
 });
 
-// フォルダ一覧・プルダウン
+// フォルダ一覧
 function renderFolderOptions(){
  const filter=$("folderFilter");
  const bulk=$("bulkFolder");
@@ -895,7 +994,7 @@ $("backupBtn").addEventListener("click",()=>{
  }
 });
 
-// バックアップから復元
+// バックアップ復元
 function restoreData(data,mode){
  const restoredHistory=Array.isArray(data)?data:data.history;
  const restoredFolders=Array.isArray(data.folders)?data.folders:[];
@@ -992,34 +1091,28 @@ $("clearHistoryBtn").addEventListener("click",()=>{
 });
 
 // 初回説明ポップアップ
+function showWelcome(){
+ $("skipWelcome").checked=false;
+ $("welcomeModal").classList.add("show");
+}
 (function(){
- const modal=$("welcomeModal");
  let completed=false;
  try{completed=localStorage.getItem("qrWelcomeCompleted")==="true"}catch(e){}
- if(!completed){
-  modal.classList.add("show");
- }
+ if(!completed)showWelcome();
  $("welcomeCloseBtn").addEventListener("click",()=>{
   if($("skipWelcome").checked){
    try{localStorage.setItem("qrWelcomeCompleted","true")}catch(e){}
   }
-  modal.classList.remove("show");
+  $("welcomeModal").classList.remove("show");
  });
+ $("reopenWelcomeBtn").addEventListener("click",showWelcome);
 })();
-
-// 初回案内を手動で再表示
-// 保存済みの初回表示設定・履歴・フォルダには触れない
-$("reopenWelcomeBtn").addEventListener("click",()=>{
- $("skipWelcome").checked=false;
- $("welcomeModal").classList.add("show");
-});
 
 // 起動時の初期化
 if(localStorage.getItem("qrHistory")===null)writeStorage("qrHistory",qrHistory);
 if(localStorage.getItem("qrFolders")===null)writeStorage("qrFolders",qrFolders);
 
-// 初回は現在の履歴・フォルダを自動バックアップに登録。
-// 既存の自動バックアップがある場合は上書きしない。
+// 既存の自動バックアップがあれば上書きしない
 if(!localStorage.getItem(AUTO_BACKUP_KEY))saveAutoBackup();
 
 renderFolderOptions();
