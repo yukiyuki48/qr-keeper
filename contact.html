@@ -8,15 +8,50 @@
 <title>お問い合わせ | QR KEEPER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:24px 16px;background:#07152e;color:#eaf3ff;font-family:system-ui,sans-serif;line-height:1.8}
+body{
+ margin:0;
+ padding:24px 16px;
+ background:#07152e;
+ color:#eaf3ff;
+ font-family:system-ui,sans-serif;
+ line-height:1.8
+}
 main{max-width:650px;margin:auto}
-header{padding:25px 0;border-bottom:1px solid #315174}
+header{
+ padding:25px 0;
+ border-bottom:1px solid #315174
+}
 h1{font-size:25px;color:#7fc5ff}
 h2{font-size:17px;color:#8ecbff;margin-top:30px}
 p{font-size:14px;color:#d2e0f0}
 a{color:#80caff}
-.panel{margin-top:25px;padding:20px;background:#102b49;border:1px solid #315a80;border-radius:12px}
-.back{display:inline-block;margin-top:25px;padding:10px 16px;border:1px solid #47749e;border-radius:8px;text-decoration:none}
+.panel{
+ margin-top:25px;
+ padding:20px;
+ background:#102b49;
+ border:1px solid #315a80;
+ border-radius:12px
+}
+.mail{
+ display:block;
+ margin-top:12px;
+ padding:14px;
+ background:#071b32;
+ border:1px solid #47749e;
+ border-radius:9px;
+ text-align:center;
+ font-weight:700;
+ text-decoration:none;
+ overflow-wrap:anywhere
+}
+.back{
+ display:inline-block;
+ margin-top:25px;
+ padding:10px 16px;
+ border:1px solid #47749e;
+ border-radius:8px;
+ text-decoration:none
+}
 </style>
 </head>
 <body>
@@ -24,7 +59,7 @@ a{color:#80caff}
 <header>
 <p>QR KEEPER / SUPPORT</p>
 <h1>お問い合わせ</h1>
-<p>ご利用ありがとうございます。</p>
+<p>QR KEEPERをご利用いただきありがとうございます。</p>
 </header>
 
 <div class="panel">
@@ -39,8 +74,11 @@ a{color:#80caff}
 
 <div class="panel">
 <h2>メールでのお問い合わせ</h2>
-<p>以下のメールアドレスは公開前に実際の連絡先へ差し替えてください。</p>
-<p><a href="mailto:qrkeeper.support@gmail.com">YOUR-EMAIL@example.com</a></p>
+<p>以下のメールアドレスまでご連絡ください。</p>
+<a class="mail"
+ href="mailto:qrkeeper.support@gmail.com">
+ qrkeeper.support@gmail.com
+</a>
 </div>
 
 <p>お問い合わせ内容によっては、回答までお時間をいただく場合があります。</p>
