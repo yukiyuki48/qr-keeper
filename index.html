@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -78,6 +77,44 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 .history-qr-image{display:flex;justify-content:center;padding:10px}.history-qr-image img,.history-qr-image canvas{max-width:100%;height:auto}
 .empty{text-align:center;color:#91a9c5;padding:25px 10px;font-size:13px}
 .folder-edit-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+
+/* 履歴管理・フォルダ管理の視認性を強化 */
+#historyPage > section:first-child{
+ background:linear-gradient(145deg,#173b60,#102944);
+ border:1px solid #368dcc;
+ box-shadow:0 0 0 1px rgba(0,217,255,.08),0 8px 24px rgba(0,0,0,.3);
+}
+#historyPage > section:last-child{
+ background:linear-gradient(145deg,#17415d,#102b43);
+ border:1px solid #269bb7;
+ box-shadow:0 0 0 1px rgba(0,217,255,.08),0 8px 24px rgba(0,0,0,.3);
+}
+#historyPage > section:first-child h2,
+#historyPage > section:last-child h2{
+ color:#a8eaff;text-shadow:0 0 9px rgba(0,217,255,.3);
+}
+#historyPage > section:first-child button,
+#historyPage > section:last-child button{
+ border:1px solid #48b9e8;
+ background:linear-gradient(135deg,#176b9e,#12466f);
+ color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.25);
+}
+#historyPage > section:first-child button.primary,
+#historyPage > section:last-child button.primary{
+ background:linear-gradient(135deg,#078fff,#0759ce);
+ border-color:#70dfff;
+}
+#historyPage > section:first-child button.danger,
+#historyPage > section:last-child button.danger{
+ background:linear-gradient(135deg,#c33b60,#81213f);
+ border-color:#ff829b;
+}
+#historyPage > section:first-child input,
+#historyPage > section:first-child select,
+#historyPage > section:last-child input,
+#historyPage > section:last-child select{
+ background:#071c31;border-color:#3983a9;
+}
 .backup-status{padding:13px;border:1px solid #28618c;border-radius:12px;background:#081c32;line-height:1.7;font-size:13px}
 .backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.backup-actions button{width:100%}
 .backup-history{margin-top:12px;padding:12px;border-radius:10px;background:#08182c;border:1px solid #294968;font-size:12px;color:#b9d2e8}
@@ -207,10 +244,9 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
  <button id="navRead" class="active" data-page="readPage">⌗ 読取</button>
  <button id="navCreate" data-page="createPage">▦ QR作成</button>
  <button id="navHistory" data-page="historyPage">▤ 履歴</button>
- <button id="navBackup" data-page="backupPage">▣ 保存</button>
+ <button id="navBackup" data-page="backupPage">▣ バックアップ</button>
  <button id="navManual" data-page="manualPage">⚙ 説明</button>
 </nav>
-
 <div class="modal-overlay" id="welcomeModal">
  <section class="welcome-modal">
   <h2>🚀 QR KEEPERへようこそ</h2>
@@ -222,7 +258,6 @@ label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 </div>
 <input id="backupFile" type="file" accept=".json,application/json" hidden>
 <script>
-
 "use strict";
 function $(id){return document.getElementById(id)}
 function escapeHtml(value){
@@ -237,34 +272,8 @@ function loadJSON(key,fallback){
 }
 function detectType(content){
  const s=String(content||"").trim();
- if(/^https?:\/\//i.test(s)||/^www\./i.test(s))return "URL";
- if(/^tel:/i.test(s))return "TEL";
- if(/^mailto:/i.test(s))return "EMAIL";
- if(/^wifi:/i.test(s))return "WIFI";
- return "TEXT";
-}
-function normalizeItem(raw){
- if(typeof raw==="string"){
-  if(!raw.trim())return null;
-  return {content:raw,title:"",type:detectType(raw),date:new Date().toISOString(),favorite:false,folder:""};
- }
- if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
- const content=String(raw.content??raw.text??"");
- if(!content.trim())return null;
- const types=["URL","TEL","EMAIL","TEXT","WIFI","その他"];
- let date=new Date().toISOString();
- if(raw.date&&!isNaN(Date.parse(raw.date)))date=new Date(raw.date).toISOString();
- return {content,title:String(raw.title??""),type:types.includes(raw.type)?raw.type:detectType(content),date,favorite:Boolean(raw.favorite),folder:raw.folder==="未分類"?"":String(raw.folder||"")};
-}
-let qrHistory=loadJSON("qrHistory",[]);
-let qrFolders=loadJSON("qrFolders",[]);
-if(!Array.isArray(qrHistory))qrHistory=[];
-if(!Array.isArray(qrFolders))qrFolders=[];
-qrHistory=qrHistory.map(normalizeItem).filter(Boolean).slice(-MAX_HISTORY);
-qrFolders=[...new Set(qrFolders.filter(x=>typeof x==="string").map(x=>x.trim()).filter(x=>x&&x!=="未分類"))];
-qrHistory.forEach(item=>{if(item.folder&&!qrFolders.includes(item.folder))item.folder=""});
-
-function makeSnapshot(history=qrHistory,folders=qrFolders){
+ if(/^https?:\/\//i.test(s)||/^www\./i
+    function makeSnapshot(history=qrHistory,folders=qrFolders){
  return {app:"QR Keeper",version:5,updatedAt:new Date().toISOString(),history:history.map(x=>({...x})),folders:[...folders]};
 }
 let lastCommittedSnapshot=makeSnapshot();
@@ -309,14 +318,12 @@ function persistState(nextHistory=qrHistory,nextFolders=qrFolders){
 function saveHistory(){return persistState(qrHistory,qrFolders)}
 function saveFolders(){return persistState(qrHistory,qrFolders)}
 function saveAllData(){return persistState(qrHistory,qrFolders)}
-
 let selectedHistory=new Set();
 let currentContent="";
 let scanner=null,cameraRunning=false,cameraStarting=false;
 let cameraStopRequested=false,cameraPromise=null,imageScanning=false;
 let showFavorites=false,cameraStartTimer=null;
 let lastScanText="",lastScanTime=0,generatedQrText="";
-
 function showPage(pageId){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===pageId));
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===pageId));
@@ -326,7 +333,6 @@ function showPage(pageId){
  else if(pageId==="readPage")scheduleCameraStart();
 }
 document.querySelectorAll(".bottom-nav button").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.page)));
-
 function setCurrent(text){
  currentContent=String(text||"").trim();if(!currentContent)return;
  $("resultBox").style.display="block";
@@ -366,7 +372,6 @@ function openCurrentUrl(){
 $("openCurrentBtn").addEventListener("click",openCurrentUrl);
 $("callCurrentBtn").addEventListener("click",()=>{if(currentContent)location.href="tel:"+currentContent.replace(/^tel:/i,"")});
 $("mailCurrentBtn").addEventListener("click",()=>{if(currentContent)location.href="mailto:"+currentContent.replace(/^mailto:/i,"")});
-
 function cameraStatus(message){if($("cameraStatus"))$("cameraStatus").textContent=message}
 function resetCameraButton(){$("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る'}
 async function startCamera(showError=true){
@@ -428,7 +433,6 @@ $("qrImage").addEventListener("change",async e=>{
  catch(err){console.warn("画像読み取りエラー",err);alert("QRコードを読み取れませんでした。\n画像が鮮明か、QRコード全体が写っているか確認してください。")}
  finally{if(imageScanner){try{await imageScanner.clear()}catch(e){}}imageScanning=false;e.target.value="";if($("readPage").classList.contains("active"))scheduleCameraStart()}
 });
-
 // QRコード作成
 function createQr(){
  const text=$("makeQrText").value.trim();
@@ -453,7 +457,6 @@ $("saveQrBtn").addEventListener("click",()=>{
  saveQrImage($("qrDisplay"),"QR-Keeper.png");
 });
 $("shareQrBtn").addEventListener("click",()=>{if(generatedQrText)shareText(generatedQrText)});
-
 // 履歴表示
 function renderHistory(){
  const list=$("historyList");if(!list)return;
@@ -537,8 +540,7 @@ function renderHistory(){
   selectedHistory=new Set([...selectedHistory].filter(x=>x!==i).map(x=>x>i?x-1:x));renderHistory();
  }));
 }
-
-// 検索・お気に入り
+ // 検索・お気に入り
 $("searchInput").addEventListener("input",renderHistory);
 $("typeFilter").addEventListener("change",renderHistory);
 $("folderFilter").addEventListener("change",renderHistory);
@@ -549,7 +551,6 @@ $("showAllBtn").addEventListener("click",()=>{
 $("showFavoritesBtn").addEventListener("click",()=>{
  showFavorites=true;$("showFavoritesBtn").classList.add("active");$("showAllBtn").classList.remove("active");renderHistory();
 });
-
 // 一括選択・移動
 $("selectVisible").addEventListener("change",()=>{
  const checked=$("selectVisible").checked;
@@ -571,7 +572,6 @@ $("moveSelectedBtn").addEventListener("click",()=>{
  if(!saveHistory()){qrHistory=oldHistory;return}
  selectedHistory.clear();$("selectVisible").checked=false;renderHistory();alert("選択した履歴を移動しました。");
 });
-
 // フォルダ一覧
 function renderFolderOptions(){
  const filter=$("folderFilter"),bulk=$("bulkFolder"),edit=$("editFolderSelect");
@@ -586,7 +586,6 @@ function renderFolderOptions(){
  if([...filter.options].some(o=>o.value===oldFilter))filter.value=oldFilter;
  if([...edit.options].some(o=>o.value===oldEdit))edit.value=oldEdit;
 }
-
 // フォルダ追加
 function addFolder(){
  const input=$("newFolderName"),name=input.value.trim();
@@ -599,7 +598,6 @@ function addFolder(){
 }
 $("addFolderBtn").addEventListener("click",addFolder);
 $("newFolderName").addEventListener("keydown",e=>{if(e.key==="Enter")addFolder()});
-
 // フォルダ名変更
 $("renameFolderBtn").addEventListener("click",()=>{
  const oldName=$("editFolderSelect").value;
@@ -616,7 +614,6 @@ $("renameFolderBtn").addEventListener("click",()=>{
  if(!saveAllData()){qrFolders=oldFolders;qrHistory=oldHistory;return}
  renderFolderOptions();renderHistory();$("editFolderSelect").value=name;
 });
-
 // フォルダ削除
 $("deleteFolderBtn").addEventListener("click",()=>{
  const name=$("editFolderSelect").value;
@@ -627,7 +624,6 @@ $("deleteFolderBtn").addEventListener("click",()=>{
  if(!saveAllData()){qrFolders=oldFolders;qrHistory=oldHistory;return}
  renderFolderOptions();renderHistory();
 });
-
 // バックアップ表示
 function getAutoBackup(){
  try{
@@ -651,7 +647,6 @@ function renderBackupInfo(){
   :"まだ変更前データの保存履歴はありません。";
  $("autoRestoreBtn").disabled=!backup;
 }
-
 // 手動バックアップ保存
 $("backupBtn").addEventListener("click",()=>{
  try{
@@ -665,7 +660,6 @@ $("backupBtn").addEventListener("click",()=>{
   alert("バックアップを保存しました。");
  }catch(e){console.error(e);alert("バックアップを保存できませんでした。")}
 });
-
 // 復元データの検証
 function prepareRestore(data){
  const restoredHistory=Array.isArray(data)?data:data&&data.history;
@@ -680,7 +674,6 @@ function prepareRestore(data){
  nextHistory.forEach(item=>{if(item.folder&&!validFolders.includes(item.folder))item.folder=""});
  return {history:nextHistory,folders:validFolders};
 }
-
 // 現在のデータを守って復元
 function restoreData(data){
  const next=prepareRestore(data);
@@ -689,7 +682,6 @@ function restoreData(data){
 
  // 復元直前の現在データを自動バックアップに保存
  if(!saveAutoBackup(before))throw new Error("復元前のデータ退避に失敗しました。復元を中止しました。");
-
  try{
   localStorage.setItem("qrFolders",JSON.stringify(next.folders));
   localStorage.setItem("qrHistory",JSON.stringify(next.history));
@@ -707,7 +699,6 @@ function restoreData(data){
   throw new Error("保存中に問題が発生したため、復元前のデータに戻しました。"+e.message);
  }
 }
-
 // 自動バックアップから復元
 $("autoRestoreBtn").addEventListener("click",()=>{
  const backup=getAutoBackup();
@@ -717,7 +708,6 @@ $("autoRestoreBtn").addEventListener("click",()=>{
  try{restoreData(backup);alert("自動バックアップから復元しました。")}
  catch(e){alert("復元できませんでした。\n"+e.message)}
 });
-
 // ファイルから復元
 $("restoreBtn").addEventListener("click",()=>{$("backupFile").click()});
 $("backupFile").addEventListener("change",async e=>{
@@ -731,7 +721,6 @@ $("backupFile").addEventListener("change",async e=>{
  }catch(err){alert("復元に失敗しました。\n"+err.message)}
  finally{e.target.value=""}
 });
-
 // 履歴全削除
 $("clearHistoryBtn").addEventListener("click",()=>{
  if(qrHistory.length===0){alert("削除する履歴がありません。");return}
@@ -741,7 +730,6 @@ $("clearHistoryBtn").addEventListener("click",()=>{
  selectedHistory.clear();$("selectVisible").checked=false;renderHistory();renderBackupInfo();
  alert("すべての履歴を削除しました。");
 });
-
 // 初回案内：初回起動時のみ
 (function(){
  let completed=false;
@@ -752,7 +740,6 @@ $("clearHistoryBtn").addEventListener("click",()=>{
   $("welcomeModal").classList.remove("show");
  });
 })();
-
 // 起動時の初期化
 if(localStorage.getItem("qrHistory")===null){
  try{localStorage.setItem("qrHistory",JSON.stringify(qrHistory))}catch(e){}
@@ -761,7 +748,6 @@ if(localStorage.getItem("qrFolders")===null){
  try{localStorage.setItem("qrFolders",JSON.stringify(qrFolders))}catch(e){}
 }
 lastCommittedSnapshot=makeSnapshot();
-
 // 既存の自動バックアップがない場合のみ初期データを保存
 if(!getAutoBackup()){
  try{localStorage.setItem(AUTO_BACKUP_KEY,JSON.stringify({...makeSnapshot(),backupAt:new Date().toISOString()}))}catch(e){}
