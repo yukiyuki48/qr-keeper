@@ -3,181 +3,288 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172554">
+<meta name="theme-color" content="#07152e">
 <link rel="manifest" href="./manifest.json">
-<title>QR Keeper</title>
+<title>QR KEEPER | FUTURE SCAN</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
 :root{
- --bg:#0f172a;--panel:#172554;--panel2:#1e293b;
- --line:#334155;--text:#f8fafc;--muted:#94a3b8;
- --blue:#3b82f6;--blue2:#2563eb;
+ --bg:#07111f;
+ --panel:#101f38;
+ --panel2:#142743;
+ --line:#24466b;
+ --text:#f0f9ff;
+ --muted:#91a9c5;
+ --blue:#168bff;
+ --blue2:#075fd5;
+ --cyan:#00d9ff;
+ --green:#00d6a0;
+ --red:#ff496c;
 }
 *{box-sizing:border-box}
 body{
- margin:0;padding:0 0 85px;background:var(--bg);
- color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+ margin:0;padding:0 0 92px;
+ background:
+ radial-gradient(ellipse at 50% -15%,rgba(0,145,255,.2),transparent 55%),
+ var(--bg);
+ color:var(--text);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 header{
- padding:20px 16px 16px;
- background:linear-gradient(135deg,#172554,#1d4ed8);
+ position:relative;
+ overflow:hidden;
+ padding:23px 16px 19px;
  text-align:center;
+ background:linear-gradient(120deg,#071b3d,#103d78 55%,#071b3d);
+ border-bottom:1px solid #168bff;
+ box-shadow:0 5px 25px rgba(0,145,255,.2);
 }
-header h1{margin:0;font-size:25px;font-weight:900;letter-spacing:2px}
-header p{margin:5px 0 0;color:#bfdbfe;font-size:12px;letter-spacing:1px}
+header:before,header:after{
+ content:"";
+ position:absolute;
+ height:1px;width:42%;
+ background:linear-gradient(90deg,transparent,#00d9ff,transparent);
+}
+header:before{top:8px;left:0}
+header:after{bottom:8px;right:0}
+header h1{
+ margin:0;font-size:27px;font-weight:950;
+ letter-spacing:3px;
+ color:#fff;
+ text-shadow:0 0 8px #168bff,0 0 22px rgba(0,217,255,.65);
+}
+header p{
+ margin:5px 0 0;color:#8deaff;
+ font-size:10px;letter-spacing:3px;font-weight:800;
+}
 .page{display:none;padding:16px;max-width:760px;margin:auto}
 .page.active{display:block}
 .panel{
- background:var(--panel2);border:1px solid var(--line);
- border-radius:16px;padding:16px;margin-bottom:16px;
- box-shadow:0 5px 18px rgba(0,0,0,.15);
+ background:linear-gradient(145deg,rgba(20,39,67,.98),rgba(12,29,51,.98));
+ border:1px solid var(--line);
+ border-radius:17px;padding:16px;margin-bottom:16px;
+ box-shadow:0 7px 22px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.025);
 }
-h2{margin:0 0 14px;font-size:18px}
+h2{
+ margin:0 0 14px;font-size:18px;font-weight:850;
+ letter-spacing:.4px;
+}
 h3{font-size:15px;margin:18px 0 10px}
 p{line-height:1.6}
 button,input,select,textarea{font:inherit}
 button{
- border:1px solid #475569;border-radius:10px;padding:10px 14px;
- background:#334155;color:white;cursor:pointer;min-height:40px;
+ border:1px solid #287fc4;border-radius:11px;
+ padding:10px 14px;min-height:42px;
+ background:linear-gradient(135deg,#174d82,#12365f);
+ color:#f0f9ff;cursor:pointer;font-weight:750;
+ box-shadow:0 3px 10px rgba(0,0,0,.18);
+ transition:filter .15s,transform .15s,border-color .15s;
 }
-button:active{transform:scale(.98)}
-button.primary{background:var(--blue2);border-color:var(--blue)}
-button.danger{background:#7f1d1d;border-color:#b91c1c}
-button.secondary{background:#334155}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(1.18);border-color:var(--cyan)}
+button.primary{
+ background:linear-gradient(135deg,#087fff,#0753c7);
+ border-color:#4abaff;
+ box-shadow:0 4px 15px rgba(0,125,255,.25);
+}
+button.danger{
+ background:linear-gradient(135deg,#b52d50,#751b3b);
+ border-color:#ff6682;
+}
+button.secondary{
+ background:linear-gradient(135deg,#205b82,#17415f);
+ border-color:#3e9bc9;
+}
 input,select,textarea{
  width:100%;min-width:0;padding:11px 12px;
- border:1px solid #475569;border-radius:9px;
- background:#0f172a;color:var(--text);outline:none;
+ border:1px solid #315477;border-radius:10px;
+ background:#08182c;color:var(--text);outline:none;
 }
 input:focus,select:focus,textarea:focus{
- border-color:#60a5fa;box-shadow:0 0 0 2px rgba(59,130,246,.2);
+ border-color:var(--cyan);
+ box-shadow:0 0 0 2px rgba(0,217,255,.16);
 }
-label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
+label{display:block;font-size:13px;color:#c4d9ed;margin-bottom:6px}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .actions button{flex:1 1 auto}
 
-/* 最上部の自動URL設定 */
+/* コンパクトURLスイッチ */
 .auto-open-panel{
- background:linear-gradient(135deg,#172554,#1e40af);
- border:1px solid #3b82f6;border-radius:15px;
- padding:15px;margin-bottom:16px;
- box-shadow:0 5px 18px rgba(37,99,235,.18);
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;padding:10px 13px;margin-bottom:13px;
+ border:1px solid #235b83;border-radius:12px;
+ background:linear-gradient(100deg,#102b4b,#0d2039);
+ box-shadow:0 3px 12px rgba(0,0,0,.16);
 }
 .auto-open-heading{
- display:flex;align-items:center;gap:9px;
- font-size:14px;font-weight:800;margin-bottom:10px;
+ display:flex;align-items:center;gap:8px;
+ font-size:12px;font-weight:800;color:#c6eaff;
 }
-.auto-open-heading .setting-icon{font-size:21px}
+.auto-open-heading .setting-icon{
+ font-size:17px;color:var(--cyan);
+ text-shadow:0 0 9px var(--cyan);
+}
 .auto-open-control{
- display:flex;align-items:center;gap:12px;
- background:rgba(15,23,42,.45);border-radius:11px;padding:12px;
-}
-.auto-open-control input{
- width:22px;height:22px;flex:0 0 22px;margin:0;
- accent-color:#60a5fa;
+ display:flex;align-items:center;gap:9px;
 }
 .auto-open-control label{
- margin:0;font-size:14px;font-weight:700;color:#fff;
+ margin:0;font-size:11px;color:#d5eaff;
+ white-space:nowrap;
 }
-.auto-open-note{font-size:11px;color:#bfdbfe;margin:9px 0 0}
+.auto-open-control input{
+ appearance:none;-webkit-appearance:none;
+ width:38px;height:22px;flex:0 0 38px;
+ padding:0;margin:0;border:1px solid #52718e;
+ border-radius:20px;background:#253b52;
+ position:relative;cursor:pointer;
+ transition:.2s;
+}
+.auto-open-control input:before{
+ content:"";position:absolute;top:2px;left:2px;
+ width:16px;height:16px;border-radius:50%;
+ background:#b7c8d8;transition:.2s;
+}
+.auto-open-control input:checked{
+ background:#087fff;border-color:#42dfff;
+ box-shadow:0 0 10px rgba(0,217,255,.4);
+}
+.auto-open-control input:checked:before{
+ left:18px;background:#fff;
+}
+.auto-open-note{display:none}
 
-/* 読み取りメイン */
+/* 読み取り */
 .scan-panel{
- border:1px solid #3b82f6;
- background:linear-gradient(160deg,#1e3a8a 0%,#172554 42%,#1e293b 100%);
+ border:1px solid #168bff;
+ background:linear-gradient(155deg,#10366a 0%,#102744 48%,#101f38 100%);
+ box-shadow:0 6px 24px rgba(0,110,255,.12);
 }
-.scan-panel h2{font-size:20px}
-.scan-lead{font-size:13px;color:#bfdbfe;margin:-5px 0 14px}
+.scan-panel h2{
+ font-size:20px;
+ text-shadow:0 0 12px rgba(0,160,255,.35);
+}
+.scan-lead{font-size:12px;color:#b8d9f5;margin:-5px 0 14px}
 .scan-main-btn{
- width:100%;min-height:66px;border:1px solid #93c5fd;
- border-radius:14px;
- background:linear-gradient(135deg,#2563eb,#1d4ed8);
- box-shadow:0 5px 16px rgba(37,99,235,.3);
- font-size:19px;font-weight:900;letter-spacing:.5px;
+ width:100%;min-height:66px;
+ border:1px solid #67dfff;border-radius:14px;
+ background:linear-gradient(120deg,#087fff,#0750c5);
+ box-shadow:0 5px 20px rgba(0,130,255,.28),inset 0 1px rgba(255,255,255,.2);
+ font-size:18px;font-weight:900;letter-spacing:.5px;
  display:flex;align-items:center;justify-content:center;gap:10px;
 }
 .scan-main-btn .scan-icon{font-size:25px}
 .scan-stop-btn{
- width:100%;margin-top:9px;background:#334155;
- border-color:#64748b;color:#cbd5e1;
+ width:100%;margin-top:9px;min-height:36px;
+ padding:7px;background:linear-gradient(120deg,#24516d,#18364f);
+ border-color:#3b789c;color:#c9e9fa;font-size:12px;
 }
 #reader{
  width:100%;max-width:420px;margin:14px auto 4px;
- overflow:hidden;border-radius:12px;background:#020617;
+ overflow:hidden;border-radius:12px;
+ background:#020817;border:1px solid #24496b;
 }
 #reader video{border-radius:12px}
 #reader img{max-width:100%}
 
-/* 画像から読み取る */
+/* 画像読み取り */
 .image-scan-area{
- margin-top:19px;padding:15px;
- border:1px solid #475569;border-radius:13px;
- background:rgba(15,23,42,.55);
+ margin-top:19px;padding:14px;
+ border:1px solid #2879a9;border-radius:13px;
+ background:linear-gradient(145deg,rgba(7,31,54,.9),rgba(12,36,58,.9));
 }
 .image-scan-title{
- font-size:16px;font-weight:900;margin-bottom:5px;
+ font-size:15px;font-weight:900;color:#bdefff;margin-bottom:5px;
 }
-.image-scan-description{font-size:12px;color:#cbd5e1;margin:0 0 12px}
+.image-scan-description{font-size:11px;color:#a9c4dc;margin:0 0 12px}
 #qrImage{
- display:block;width:100%;padding:13px;
- border:1px dashed #60a5fa;border-radius:11px;
- background:#0f172a;color:#e2e8f0;
+ display:block;width:100%;padding:11px;
+ border:1px dashed #42bde8;border-radius:10px;
+ background:#08182c;color:#e2e8f0;font-size:12px;
 }
 #qrImage::file-selector-button{
  border:0;border-radius:8px;padding:10px 12px;
- margin-right:10px;background:#2563eb;color:#fff;
- font-weight:800;cursor:pointer;
+ margin-right:9px;
+ background:linear-gradient(135deg,#087fff,#0753c7);
+ color:#fff;font-weight:800;cursor:pointer;
 }
 
-/* 結果 */
+/* 結果・QR */
 .result-box{
  display:none;overflow-wrap:anywhere;white-space:pre-wrap;
- background:#0f172a;border:1px solid #475569;
+ background:#08182c;border:1px solid #315477;
  border-radius:10px;padding:14px;margin-top:12px;line-height:1.6;
 }
-.result-title{font-weight:800;font-size:16px;margin-bottom:8px}
+.result-title{font-weight:800;font-size:16px;margin-bottom:8px;color:#8deaff}
 .result-actions button{min-width:95px}
 #qrDisplay{display:flex;justify-content:center;margin-top:12px}
 #qrDisplay img,#qrDisplay canvas{max-width:100%;height:auto}
 
-/* 下部ナビ */
+/* 近未来ナビ */
 .bottom-nav{
  position:fixed;bottom:0;left:0;right:0;z-index:50;
  display:grid;grid-template-columns:repeat(3,1fr);
- background:#111c36;border-top:1px solid #334155;
+ background:rgba(5,17,34,.97);
+ border-top:1px solid #17639b;
  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+ box-shadow:0 -5px 20px rgba(0,0,0,.3);
+ backdrop-filter:blur(12px);
 }
 .bottom-nav button{
- background:transparent;border:0;border-radius:10px;
- color:#94a3b8;font-size:12px;padding:9px 4px;min-height:48px;
+ position:relative;
+ background:transparent;border:1px solid transparent;
+ border-radius:11px;color:#83a3c1;
+ font-size:12px;padding:9px 4px;min-height:48px;
+ box-shadow:none;
 }
-.bottom-nav button.active{color:#fff;background:#1d4ed8;font-weight:800}
+.bottom-nav button.active{
+ color:#fff;
+ background:linear-gradient(135deg,rgba(0,126,255,.3),rgba(0,217,255,.1));
+ border-color:#258bd0;
+ font-weight:900;
+ text-shadow:0 0 8px #168bff;
+ box-shadow:inset 0 0 12px rgba(0,150,255,.12),0 0 10px rgba(0,130,255,.12);
+}
+.bottom-nav button.active:after{
+ content:"";position:absolute;top:-8px;left:25%;width:50%;height:2px;
+ background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+}
 
 /* 履歴 */
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.count-box{text-align:center;background:#0f172a;border:1px solid #334155;border-radius:11px;padding:11px 5px}
-.count-box strong{display:block;font-size:20px;color:#93c5fd}
-.count-box span{display:block;font-size:11px;color:#cbd5e1;margin-top:3px}
+.count-box{text-align:center;background:#08182c;border:1px solid #284968;border-radius:11px;padding:11px 5px}
+.count-box strong{display:block;font-size:20px;color:#65d9ff}
+.count-box span{display:block;font-size:11px;color:#b4c9dc;margin-top:3px}
 .filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .filter-grid .wide{grid-column:1/-1}
 .filter-grid label{margin-bottom:5px}
 .filter-grid input,.filter-grid select{font-size:13px}
 .favorite-filters{display:flex;gap:9px;margin:14px 0}
 .favorite-filters button{flex:1}
-.favorite-filters button.active{background:#1d4ed8;border-color:#60a5fa}
+.favorite-filters button.active{
+ background:linear-gradient(135deg,#087fff,#0753c7);
+ border-color:#56cfff;
+}
 .setting-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px}
-.setting-row input{width:18px;height:18px}
+.setting-row input{width:18px;height:18px;accent-color:#168bff}
 .setting-row label{margin:0}
 .bulk-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
 .bulk-tools select{grid-column:1/-1}
 .bulk-tools button{width:100%}
-.history-card{background:#1e293b;border:1px solid #475569;border-radius:15px;padding:15px;margin-bottom:15px}
+.history-card{
+ background:linear-gradient(145deg,#142b48,#10223a);
+ border:1px solid #315477;border-radius:15px;
+ padding:15px;margin-bottom:15px;
+}
 .history-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .history-check{display:flex;align-items:center;gap:7px;margin:0;font-size:12px}
-.history-check input{width:17px;height:17px;margin:0}
-.history-type{display:inline-flex;align-items:center;justify-content:center;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:800;background:#475569;color:#f8fafc}
+.history-check input{width:17px;height:17px;margin:0;accent-color:#168bff}
+.history-type{
+ display:inline-flex;align-items:center;justify-content:center;
+ padding:5px 10px;border-radius:7px;font-size:12px;font-weight:800;
+ background:#475569;color:#f8fafc;
+}
 .history-type.type-url{background:#dbeafe;color:#1d4ed8}
 .history-type.type-tel{background:#dcfce7;color:#166534}
 .history-type.type-email{background:#f3e8ff;color:#7e22ce}
@@ -186,27 +293,34 @@ label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
 .history-type.type-other{background:#e2e8f0;color:#334155}
 .favorite-btn{
  background:transparent!important;border:0!important;box-shadow:none!important;
- color:#94a3b8!important;font-size:28px!important;line-height:1!important;
+ color:#91a9c5!important;font-size:28px!important;line-height:1!important;
  padding:2px 5px!important;min-width:38px;min-height:38px;
 }
 .favorite-btn.is-favorite{color:#facc15!important}
 .history-title-input{margin-bottom:10px;font-weight:700}
-.history-content{overflow-wrap:anywhere;white-space:pre-wrap;color:#cbd5e1;background:#0f172a;border-radius:9px;padding:11px;font-size:13px;line-height:1.55}
-.history-date{font-size:11px;color:#94a3b8;margin-top:9px}
+.history-content{
+ overflow-wrap:anywhere;white-space:pre-wrap;color:#cbdced;
+ background:#08182c;border:1px solid #203d5c;
+ border-radius:9px;padding:11px;font-size:13px;line-height:1.55;
+}
+.history-date{font-size:11px;color:#91a9c5;margin-top:9px}
 .history-folder{margin-top:10px}
 .history-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.history-actions button{flex:1 1 calc(33.333% - 10px);min-width:75px;margin:0;padding:9px 8px;border-radius:9px;font-size:12px}
-.history-qr{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#0f172a;text-align:center}
+.history-actions button{
+ flex:1 1 calc(33.333% - 10px);min-width:75px;
+ margin:0;padding:9px 8px;border-radius:9px;font-size:12px;
+}
+.history-qr{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#08182c;text-align:center}
 .history-qr-image{display:flex;justify-content:center;padding:10px}
 .history-qr-image img,.history-qr-image canvas{max-width:100%;height:auto}
 .history-qr .actions button{flex:1 1 40%}
-.empty{text-align:center;color:#94a3b8;padding:25px 10px;font-size:13px}
-.folder-item{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:11px 0;border-bottom:1px solid #334155}
+.empty{text-align:center;color:#91a9c5;padding:25px 10px;font-size:13px}
+.folder-item{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:11px 0;border-bottom:1px solid #24415e}
 .folder-item span{flex:1 1 100%;font-weight:700;overflow-wrap:anywhere}
 .folder-item button{flex:1;font-size:12px}
 .manual-section{margin-bottom:20px}
-.manual-section p{color:#cbd5e1;font-size:13px}
-.small-note{color:#94a3b8;font-size:12px}
+.manual-section p{color:#cbdced;font-size:13px}
+.small-note{color:#91a9c5;font-size:12px}
 
 @media(max-width:420px){
  .page{padding:12px}
@@ -214,6 +328,9 @@ label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
  .history-card{padding:12px}
  .history-actions{gap:9px}
  .history-actions button{flex:1 1 calc(50% - 9px)}
+ .auto-open-panel{padding:9px 10px}
+ .auto-open-heading{font-size:11px}
+ .auto-open-control label{font-size:10px}
 }
 </style>
 </head>
@@ -221,28 +338,25 @@ label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
 
 <header>
  <h1>QR KEEPER</h1>
- <p>SCAN · SAVE · MANAGE</p>
+ <p>◆ FUTURE SCAN SYSTEM ◆</p>
 </header>
 
 <main id="readPage" class="page active">
 
- <!-- 自動URL設定：最上部 -->
  <section class="auto-open-panel">
   <div class="auto-open-heading">
    <span class="setting-icon">⚡</span>
-   <span>読み取り設定</span>
+   <span>URL自動表示</span>
   </div>
   <div class="auto-open-control">
+   <label for="autoOpenUrl">自動で開く</label>
    <input type="checkbox" id="autoOpenUrl">
-   <label for="autoOpenUrl">URLを読み取ったら自動で開く</label>
   </div>
-  <p class="auto-open-note">ONにすると、URLの読み取り完了後に自動でページを開きます。</p>
  </section>
 
- <!-- メイン読み取り -->
  <section class="panel scan-panel">
   <h2>QRコードを読み取る</h2>
-  <p class="scan-lead">カメラまたは保存済み画像から、すばやく読み取れます。</p>
+  <p class="scan-lead">カメラまたは保存済み画像から読み取れます。</p>
 
   <button id="startBtn" class="scan-main-btn">
    <span class="scan-icon">📷</span>
@@ -251,10 +365,10 @@ label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
 
   <div id="reader"></div>
 
-  <button id="stopBtn" class="scan-stop-btn">カメラ停止</button>
+  <button id="stopBtn" class="scan-stop-btn">■ カメラ停止</button>
 
   <div class="image-scan-area">
-   <div class="image-scan-title">🖼️ 画像から読み取る</div>
+   <div class="image-scan-title">▣ 画像から読み取る</div>
    <p class="image-scan-description">スマホに保存してあるQRコード画像を選択してください。</p>
    <input id="qrImage" type="file" accept="image/*">
   </div>
@@ -372,18 +486,18 @@ label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
   <div class="manual-section"><h3>3. 履歴</h3><p>読み取った内容は履歴に保存されます。タイトル変更、検索、種類別表示、お気に入り登録ができます。</p></div>
   <div class="manual-section"><h3>4. フォルダ</h3><p>フォルダを追加して履歴を整理できます。履歴ごとのフォルダ変更や、複数選択して一括移動もできます。</p></div>
   <div class="manual-section"><h3>5. バックアップ</h3><p>履歴とフォルダをJSON形式で保存できます。機種変更やデータ移行の際に利用してください。</p></div>
-  <p class="small-note">QR Keeper</p>
+  <p class="small-note">QR Keeper · Future Scan System</p>
  </section>
 </main>
 
 <nav class="bottom-nav">
- <button id="navRead" class="active" data-page="readPage">読み取り</button>
- <button id="navHistory" data-page="historyPage">履歴</button>
- <button id="navManual" data-page="manualPage">取扱説明</button>
+ <button id="navRead" class="active" data-page="readPage">⌗ 読み取り</button>
+ <button id="navHistory" data-page="historyPage">▤ 履歴</button>
+ <button id="navManual" data-page="manualPage">⚙ 取扱説明</button>
 </nav>
 
 <script>
-  // ==============================
+ // ==============================
 // データ読み込み
 // ==============================
 
@@ -463,9 +577,15 @@ function showPage(pageId){
  document.querySelectorAll(".bottom-nav button").forEach(btn=>{
   btn.classList.toggle("active",btn.dataset.page===pageId);
  });
+
  if(pageId==="historyPage"){
+  stopCamera();
   renderFolderOptions();
   renderHistory();
+ }else if(pageId==="manualPage"){
+  stopCamera();
+ }else if(pageId==="readPage"){
+  if(!cameraRunning)startCamera(false);
  }
 }
 
@@ -500,7 +620,6 @@ function setCurrent(text){
 
  if($("autoOpenUrl").checked&&type==="URL")openCurrentUrl();
 
- // 読み取り結果の位置へ移動
  $("resultBox").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
@@ -579,11 +698,22 @@ $("mailCurrentBtn").addEventListener("click",()=>{
 // カメラ読み取り
 // ==============================
 
-async function startCamera(){
+async function startCamera(showError=true){
  if(cameraRunning)return;
 
+ if(!window.Html5Qrcode){
+  if(showError)alert("QR読み取りライブラリを読み込めませんでした。");
+  return;
+ }
+
  try{
+  if(scanner){
+   try{await scanner.clear();}catch(e){}
+   scanner=null;
+  }
+
   scanner=new Html5Qrcode("reader");
+
   await scanner.start(
    {facingMode:"environment"},
    {fps:10,qrbox:{width:250,height:250}},
@@ -593,25 +723,41 @@ async function startCamera(){
    },
    ()=>{}
   );
+
   cameraRunning=true;
+  $("startBtn").innerHTML='<span class="scan-icon">📷</span> 読み取り中';
  }catch(e){
+  if(scanner){
+   try{await scanner.clear();}catch(err){}
+  }
   scanner=null;
   cameraRunning=false;
-  alert("カメラを起動できませんでした。\nカメラの使用を許可してください。");
+  $("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る';
+
+  if(showError){
+   alert("カメラを起動できませんでした。\nカメラの使用を許可してください。");
+  }
  }
 }
 
 async function stopCamera(){
- if(!scanner)return;
+ if(!scanner){
+  cameraRunning=false;
+  $("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る';
+  return;
+ }
+
  try{
   if(cameraRunning)await scanner.stop();
   await scanner.clear();
  }catch(e){}
+
  scanner=null;
  cameraRunning=false;
+ $("startBtn").innerHTML='<span class="scan-icon">📷</span> カメラで読み取る';
 }
 
-$("startBtn").addEventListener("click",startCamera);
+$("startBtn").addEventListener("click",()=>startCamera(true));
 $("stopBtn").addEventListener("click",stopCamera);
 
 
@@ -942,7 +1088,7 @@ function renderHistory(){
   });
  });
 }
-  // ==============================
+ // ==============================
 // 検索・並び替え・お気に入り
 // ==============================
 
@@ -1228,12 +1374,22 @@ $("clearHistoryBtn").addEventListener("click",()=>{
 
 
 // ==============================
-// 初期表示
+// 初期表示・カメラ自動起動
 // ==============================
 
 renderFolderOptions();
 renderHistory();
+
+// 起動時に読み取り画面を表示
 showPage("readPage");
+
+// アプリ起動後にカメラを自動起動
+// カメラ許可が必要な場合はブラウザ側で確認される
+setTimeout(()=>{
+ if($("readPage").classList.contains("active")){
+  startCamera(false);
+ }
+},500);
 
 </script>
 </body>
