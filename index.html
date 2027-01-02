@@ -32,8 +32,6 @@ body{
  padding-bottom:85px;
  min-height:100vh;
 }
-
-/* 近未来型ヘッダー */
 header{
  position:relative;
  isolation:isolate;
@@ -305,7 +303,8 @@ textarea{resize:vertical}
 }
 #qrDisplay.has-qr{display:flex}
 #qrDisplay img,#qrDisplay canvas{max-width:100%;height:auto}
- /* 履歴件数 */
+
+/* 履歴件数 */
 .counts{
  display:flex;
  flex-wrap:nowrap;
@@ -420,6 +419,36 @@ textarea{resize:vertical}
  margin:5px 0 9px;
  font-size:13px;
 }
+
+/* 各履歴のフォルダ表示・変更 */
+.history-folder-row{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin:0 0 9px;
+ padding:8px;
+ border:1px solid #a8c5df;
+ border-radius:8px;
+ background:#eaf4ff;
+}
+.history-folder-label{
+ flex:0 0 auto;
+ color:#315574;
+ font-size:11px;
+ font-weight:850;
+ white-space:nowrap;
+}
+.history-folder-select{
+ flex:1;
+ min-width:0;
+ padding:8px 9px;
+ background:#fff;
+ color:#173650;
+ border:1px solid #91b7d9;
+ border-radius:7px;
+ font-size:12px;
+ font-weight:750;
+}
 .history-content{
  color:#233b54;
  font-size:12px;
@@ -448,8 +477,7 @@ textarea{resize:vertical}
  color:#8b6100;
  border:1px solid #e8bd26;
 }
-
-/* フォルダ管理 */
+ /* フォルダ管理 */
 .folder-add-row{
  display:flex;
  gap:8px;
@@ -782,6 +810,7 @@ textarea{resize:vertical}
   <div class="camera-status" id="qrCreateStatus"></div>
  </div>
 </section>
+
 <section class="page" id="historyPage">
  <div class="panel">
   <h2>保存した履歴</h2>
@@ -880,7 +909,6 @@ textarea{resize:vertical}
   <button class="danger full" id="clearHistoryBtn">履歴をすべて削除</button>
  </div>
 </section>
-
 <section class="page" id="backupPage">
  <div class="panel">
   <h2>バックアップ・復元</h2>
@@ -931,7 +959,7 @@ textarea{resize:vertical}
   <div class="manual-step-number">04</div>
   <div class="manual-step-body">
    <div class="manual-step-title">フォルダで分類する</div>
-   <div class="manual-step-text">フォルダを追加して履歴を分類できます。複数の履歴を選択し、まとめて別のフォルダへ移動することもできます。</div>
+   <div class="manual-step-text">フォルダを追加して履歴を分類できます。各履歴のプルダウンから個別にフォルダを変更したり、複数の履歴をまとめて移動したりできます。</div>
   </div>
  </div>
  <div class="manual-step">
@@ -1423,6 +1451,12 @@ function renderHistory(){
 
   const date=new Date(item.date).toLocaleString("ja-JP");
 
+  const folderOptions=
+   '<option value="">未分類</option>'+
+   qrFolders.map(name=>
+    `<option value="${escapeHtml(name)}" ${item.folder===name?"selected":""}>${escapeHtml(name)}</option>`
+   ).join("");
+
   return `
    <article class="history-card" data-index="${index}">
     <div class="history-head">
@@ -1431,6 +1465,12 @@ function renderHistory(){
      <span class="history-date">${escapeHtml(date)}</span>
     </div>
     <input class="history-title" data-title="${index}" value="${escapeHtml(item.title)}" placeholder="タイトルを入力">
+    <div class="history-folder-row">
+     <span class="history-folder-label">📁 所属フォルダ</span>
+     <select class="history-folder-select" data-folder="${index}">
+      ${folderOptions}
+     </select>
+    </div>
     <div class="history-content">${escapeHtml(item.content)}</div>
     <div class="history-actions">
      <button class="secondary" data-copy="${index}">コピー</button>
@@ -1442,6 +1482,7 @@ function renderHistory(){
    </article>`;
  }).join("");
 
+ /* タイトル変更 */
  $("historyList").querySelectorAll("[data-title]").forEach(input=>{
   input.addEventListener("change",()=>{
    const index=Number(input.dataset.title);
@@ -1453,6 +1494,33 @@ function renderHistory(){
   });
  });
 
+ /* 各履歴のフォルダを個別変更 */
+ $("historyList").querySelectorAll("[data-folder]").forEach(select=>{
+  select.addEventListener("change",()=>{
+   const index=Number(select.dataset.folder);
+   if(!qrHistory[index])return;
+
+   const newFolder=select.value;
+
+   if(newFolder&&!qrFolders.includes(newFolder)){
+    alert("選択したフォルダが見つかりません。");
+    renderHistory();
+    return;
+   }
+
+   const oldFolder=qrHistory[index].folder;
+   qrHistory[index].folder=newFolder;
+
+   if(!saveAll()){
+    qrHistory[index].folder=oldFolder;
+    renderHistory();
+    return;
+   }
+
+   renderHistory();
+  });
+ });
+  /* コピー */
  $("historyList").querySelectorAll("[data-copy]").forEach(button=>{
   button.addEventListener("click",async()=>{
    const item=qrHistory[Number(button.dataset.copy)];
@@ -1467,6 +1535,7 @@ function renderHistory(){
   });
  });
 
+ /* 表示 */
  $("historyList").querySelectorAll("[data-use]").forEach(button=>{
   button.addEventListener("click",()=>{
    const item=qrHistory[Number(button.dataset.use)];
@@ -1477,6 +1546,7 @@ function renderHistory(){
   });
  });
 
+ /* QR作成 */
  $("historyList").querySelectorAll("[data-qr]").forEach(button=>{
   button.addEventListener("click",()=>{
    const item=qrHistory[Number(button.dataset.qr)];
@@ -1488,6 +1558,7 @@ function renderHistory(){
   });
  });
 
+ /* お気に入り */
  $("historyList").querySelectorAll("[data-favorite]").forEach(button=>{
   button.addEventListener("click",()=>{
    const index=Number(button.dataset.favorite);
@@ -1499,6 +1570,7 @@ function renderHistory(){
   });
  });
 
+ /* 削除 */
  $("historyList").querySelectorAll("[data-delete]").forEach(button=>{
   button.addEventListener("click",()=>{
    const index=Number(button.dataset.delete);
@@ -1517,7 +1589,8 @@ function renderHistory(){
 
  updateSelectedCount();
 }
- function updateSelectedCount(){
+
+function updateSelectedCount(){
  const count=document.querySelectorAll(".history-check:checked").length;
  $("selectedCount").textContent=count+"件選択中";
 }
@@ -1527,6 +1600,7 @@ function renderHistory(){
  $(id).addEventListener("change",renderHistory);
 });
 
+/* 表示中の履歴をすべて選択 */
 $("selectVisibleBtn").addEventListener("click",()=>{
  document.querySelectorAll(".history-check").forEach(check=>{
   check.checked=true;
@@ -1534,6 +1608,7 @@ $("selectVisibleBtn").addEventListener("click",()=>{
  updateSelectedCount();
 });
 
+/* 選択解除 */
 $("clearSelectionBtn").addEventListener("click",()=>{
  document.querySelectorAll(".history-check").forEach(check=>{
   check.checked=false;
@@ -1541,6 +1616,7 @@ $("clearSelectionBtn").addEventListener("click",()=>{
  updateSelectedCount();
 });
 
+/* 選択した履歴をまとめて移動 */
 $("moveSelectedBtn").addEventListener("click",()=>{
  const selected=[...document.querySelectorAll(".history-check:checked")];
 
@@ -1744,7 +1820,6 @@ function createQr(){
  if(!text)return alert("文字またはURLを入力してください。");
  if(!window.QRCode)return alert("QRコード作成ライブラリを読み込めません。");
 
- /* 作成開始時はいったん表示領域を隠す */
  $("qrDisplay").innerHTML="";
  $("qrDisplay").classList.remove("has-qr");
  $("qrCreateActions").hidden=true;
@@ -1760,7 +1835,6 @@ function createQr(){
    correctLevel:QRCode.CorrectLevel.H
   });
 
-  /* QR生成後だけ表示 */
   $("qrDisplay").classList.add("has-qr");
   $("qrCreateActions").hidden=false;
   $("qrCreateStatus").textContent="QRコードを作成しました。";
