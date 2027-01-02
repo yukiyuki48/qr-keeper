@@ -272,7 +272,41 @@ function loadJSON(key,fallback){
 }
 function detectType(content){
  const s=String(content||"").trim();
- if(/^https?:\/\//i.test(s)||/^www\./i
+ if(/^https?:\/\//i.test(s)||/^www\./i.test(s))return "URL";
+ if(/^tel:/i.test(s))return "TEL";
+ if(/^mailto:/i.test(s))return "EMAIL";
+ if(/^wifi:/i.test(s))return "WIFI";
+ return "TEXT";
+}
+function normalizeItem(raw){
+ if(typeof raw==="string"){
+  if(!raw.trim())return null;
+  return {content:raw,title:"",type:detectType(raw),date:new Date().toISOString(),favorite:false,folder:""};
+ }
+ if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+ const content=String(raw.content??raw.text??"");
+ if(!content.trim())return null;
+ const types=["URL","TEL","EMAIL","TEXT","WIFI","その他"];
+ let date=new Date().toISOString();
+ if(raw.date&&!isNaN(Date.parse(raw.date)))date=new Date(raw.date).toISOString();
+ return {
+  content,
+  title:String(raw.title??""),
+  type:types.includes(raw.type)?raw.type:detectType(content),
+  date,
+  favorite:Boolean(raw.favorite),
+  folder:raw.folder==="未分類"?"":String(raw.folder||"")
+ };
+}
+let qrHistory=loadJSON("qrHistory",[]);
+let qrFolders=loadJSON("qrFolders",[]);
+if(!Array.isArray(qrHistory))qrHistory=[];
+if(!Array.isArray(qrFolders))qrFolders=[];
+qrHistory=qrHistory.map(normalizeItem).filter(Boolean).slice(-MAX_HISTORY);
+qrFolders=[...new Set(qrFolders.filter(x=>typeof x==="string").map(x=>x.trim()).filter(x=>x&&x!=="未分類"))];
+qrHistory.forEach(item=>{
+ if(item.folder&&!qrFolders.includes(item.folder))item.folder="";
+});
     function makeSnapshot(history=qrHistory,folders=qrFolders){
  return {app:"QR Keeper",version:5,updatedAt:new Date().toISOString(),history:history.map(x=>({...x})),folders:[...folders]};
 }
